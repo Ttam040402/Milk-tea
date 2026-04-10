@@ -1,0 +1,21 @@
+﻿@* For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860 *@
+@model Lab03.Models.Category
+
+@{
+    ViewData["Title"] = "Thêm Danh Mục";
+}
+
+<h2>Thêm Danh Mục</h2>
+
+<form asp-action="Add" method="post">
+    <!-- Tên danh mục -->
+    <div class="form-group">
+        <label asp-for="Name"></label> 
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Thêm Danh Mục</button>
+    <a asp-action="Index" class="btn btn-primary">Quay lại</a>
+
+</form>

@@ -76,6 +76,7 @@ namespace Lab03.Controllers
             return View(category);
         }
 
+
         public async Task<IActionResult> Delete(int id)
         {
             var category = await _categoryRepository.GetByIdAsync(id);

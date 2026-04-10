@@ -1,0 +1,102 @@
+﻿@{
+    ViewData["Title"] = "Giới Thiệu";
+}
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    <h1 class="text-center text-pink-600 font-weight-bold">Câu chuyện về tiệm</h1>
+    <div class="mt-4 p-4 bg-light rounded shadow text-justify">
+        <p><strong>TeaDelight</strong> mang ý nghĩa sâu sắc về sự tận hưởng và niềm vui khi thưởng thức trà. "Tea" đại diện cho trà – một thức uống gắn liền với sự thanh mát, nhẹ nhàng và tinh tế, trong khi "Delight" thể hiện niềm hạnh phúc, sự thích thú mà một ly trà ngon có thể mang lại. Khi kết hợp hai từ này, <strong>TeaDelight</strong> không chỉ đơn thuần là một quán trà sữa, mà còn là nơi mang đến trải nghiệm tuyệt vời cho khách hàng, nơi mà mỗi ngụm trà không chỉ làm dịu cơn khát mà còn lan tỏa sự thư giãn, giúp khách hàng tận hưởng những khoảnh khắc đáng nhớ.</p>
+
+        <p>Không chỉ dừng lại ở hương vị, <strong>TeaDelight</strong> còn hướng đến một phong cách phục vụ chuyên nghiệp, thân thiện, tạo cảm giác ấm áp như ở nhà. Với nguyên liệu được chọn lọc kỹ lưỡng, sự kết hợp hài hòa giữa trà và các loại topping, thương hiệu này mong muốn mang đến những ly trà sữa chất lượng, thơm ngon, vừa hợp khẩu vị vừa đảm bảo sức khỏe. Không gian quán cũng được thiết kế để tạo nên sự thoải mái, hiện đại nhưng vẫn giữ được nét gần gũi, giúp khách hàng có thể tận hưởng đồ uống trong một bầu không khí dễ chịu. <strong>TeaDelight</strong> không chỉ là một quán trà sữa mà còn là nơi gắn kết bạn bè, chia sẻ niềm vui và lưu giữ những khoảnh khắc đẹp trong cuộc sống.</p>
+    </div>
+    <style>
+        .core-values {
+            padding: 50px 0;
+            background-color: #ffe4e1;
+            text-align: center;
+            position: relative;
+        }
+
+            .core-values h2 {
+                margin-bottom: 40px;
+                font-size: 28px;
+                font-weight: bold;
+                color: #d9534f;
+            }
+
+            .core-values .value-item {
+                margin-bottom: 40px;
+                line-height: 1.8; /* Tăng khoảng cách dòng */
+                font-size: 18px;
+            }
+
+        /* Icon lá trà */
+        .leaf-icon {
+            width: 40px;
+            height: 40px;
+            margin-bottom: 10px;
+        }
+
+        /* Trang trí icon lá trà xung quanh */
+        .leaf-bg {
+            position: absolute;
+            width: 60px;
+            opacity: 0.3;
+        }
+
+        .leaf-top-left {
+            top: 10px;
+            left: 10px;
+            transform: rotate(-30deg);
+        }
+
+        .leaf-top-right {
+            top: 10px;
+            right: 10px;
+            transform: rotate(30deg);
+        }
+
+        .leaf-bottom-left {
+            bottom: 10px;
+            left: 10px;
+            transform: rotate(20deg);
+        }
+
+        .leaf-bottom-right {
+            bottom: 10px;
+            right: 10px;
+            transform: rotate(-20deg);
+        }
+    </style>
+
+    <div class="core-values">
+        <img src="~/images/Lá_Trà1.png" class="leaf-bg leaf-top-left" alt="Lá trà">
+        <img src="~/images/Lá_Trà1.png" class="leaf-bg leaf-top-right" alt="Lá trà">
+        <h2>Giá Trị Cốt Lõi</h2>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 value-item">
+                    <img src="~/images/Lá_Trà.png" class="leaf-icon" alt="Lá trà">
+                    <h4 class="text-danger font-weight-bold">1. Chất lượng</h4>
+                    <p>An toàn, vệ sinh và ngon miệng. Việc sử dụng các nguyên liệu an toàn, tự nhiên và vệ sinh là ưu tiên hàng đầu.</p>
+                </div>
+                <div class="col-md-4 value-item">
+                    <img src="~/images/Lá_Trà.png" class="leaf-icon" alt="Lá trà">
+                    <h4 class="text-danger font-weight-bold">2. Dịch Vụ</h4>
+                    <p>TeaDelight mong muốn làm hài lòng khách hàng tốt nhất với tác phong phục vụ chuyên nghiệp và thân thiện, luôn lắng nghe những đóng góp của khách hàng.</p>
+                </div>
+                <div class="col-md-4 value-item">
+                    <img src="~/images/Lá_Trà.png" class="leaf-icon" alt="Lá trà">
+                    <h4 class="text-danger font-weight-bold">3. Cửa Hàng Tin Cậy</h4>
+                    <p>Dựa trên hai nền tảng cốt lõi là Chất Lượng và Dịch Vụ. Chúng tôi luôn nỗ lực xây dựng và duy trì hình ảnh đáng tin cậy trong mắt khách hàng.</p>
+                </div>
+            </div>
+        </div>
+        <img src="~/images/Lá_Trà1.png " class="leaf-bg leaf-bottom-left" alt="Lá trà">
+        <img src="~/images/Lá_Trà1.png" class="leaf-bg leaf-bottom-right" alt="Lá trà">
+    </div>
+
+</div>

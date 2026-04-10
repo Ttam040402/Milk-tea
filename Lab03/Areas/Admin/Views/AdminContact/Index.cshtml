@@ -1,0 +1,52 @@
+﻿@model IEnumerable<Lab03.Models.ContactMessage>
+
+@{
+    ViewData["Title"] = "Danh sách phản hồi";
+}
+
+<div class="container mt-4">
+    <div class="card shadow rounded-4 border-0">
+        <div class="card-header bg-primary text-white rounded-top-4">
+            <h4 class="mb-0">📩 Danh sách phản hồi từ khách hàng</h4>
+        </div>
+        <div class="card-body p-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-primary">
+                        <tr>
+                            <th style="width: 50px;">#</th>
+                            <th>Họ và Tên</th>
+                            <th>Email</th>
+                            <th>Lời nhắn</th>
+                            <th>Ngày gửi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Any())
+                        {
+                            foreach (var message in Model)
+                            {
+                                <tr>
+                                    <td>@message.Id</td>
+                                    <td>@message.Name</td>
+                                    <td>@message.Email</td>
+                                    <td>@message.Message</td>
+                                    <td>@message.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">
+                                    <i class="bi bi-inbox fs-4"></i><br />
+                                    Không có phản hồi nào
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

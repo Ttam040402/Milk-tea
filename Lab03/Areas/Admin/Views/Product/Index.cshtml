@@ -1,38 +1,129 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
-}
-@model IEnumerable<Lab03.Models.Product>
-<h2>Products</h2>
-<table class="table">
+﻿@model X.PagedList.IPagedList<Lab03.Models.Product>
+@using X.PagedList.Mvc.Core
+@using X.PagedList
+
+<h2>Quản lý thực đơn</h2>
+
+<!-- Các nút thao tác -->
+<div class="mb-3">
+    <a asp-action="Add" class="btn btn-primary mr-2">Thêm sản phẩm</a>
+    <a href="/Admin/Category/Index" class="btn btn-primary">Danh Sách Danh Mục</a>
+</div>
+
+<!-- Dropdown lọc theo danh mục -->
+<form method="get" asp-action="Index" class="mb-3">
+    <div class="form-inline">
+        <label class="mr-2 font-weight-bold">Lọc theo danh mục:</label>
+        <select name="categoryId" class="form-control mr-2" onchange="this.form.submit()">
+            <option value="">Tất cả</option>
+            @foreach (var category in ViewBag.Categories as IEnumerable<SelectListItem>)
+            {
+                @if (category.Selected)
+                {
+                    <option value="@category.Value" selected>@category.Text</option>
+                }
+                else
+                {
+                    <option value="@category.Value">@category.Text</option>
+                }
+            }
+        </select>
+    </div>
+</form>
+
+<!-- Phân trang -->
+<div class="d-flex justify-content-between align-items-center">
+    <div>
+        <!-- Dropdown thay đổi số dòng trên mỗi trang -->
+        <form method="get" asp-action="Index" class="form-inline">
+            <label class="mr-2">Hiển thị:</label>
+            <select name="pageSize" class="form-control" onchange="this.form.submit()">
+                <option value="10" selected="@(ViewBag.PageSize == 10)">10 dòng</option>
+                <option value="50" selected="@(ViewBag.PageSize == 50)">50 dòng</option>
+                <option value="100" selected="@(ViewBag.PageSize == 100)">100 dòng</option>
+            </select>
+        </form>
+    </div>
+
+    <!-- Liên kết phân trang -->
+    <div class="d-flex justify-content-center mt-4">
+        @Html.PagedListPager(Model, page => Url.Action("Index", new
+            {
+                page,
+                categoryId = ViewBag.SelectedCategoryId,
+                pageSize = ViewBag.PageSize
+            }),
+                 new PagedListRenderOptions
+        {
+            DisplayLinkToFirstPage = PagedListDisplayMode.Always,
+            DisplayLinkToLastPage = PagedListDisplayMode.Always,
+            DisplayLinkToPreviousPage = PagedListDisplayMode.Always,
+            DisplayLinkToNextPage = PagedListDisplayMode.Always,
+            DisplayEllipsesWhenNotShowingAllPageNumbers = true,
+            MaximumPageNumbersToDisplay = 5,
+            UlElementClasses = new[] { "pagination" },
+            LiElementClasses = new[] { "page-item" },
+            PageClasses = new[] { "page-link" }
+        })
+    </div>
+
+</div>
+
+<br />
+<!-- Bảng danh sách sản phẩm -->
+<table class="table table-bordered table-striped product-table">
     <thead>
         <tr>
-            <th>Name</th>
-            <th>Price</th>
-            <th>Description</th>
-            <th>Category</th>
-            <th>Actions</th>
+            <th style="width: 5%;">ID</th>
+            <th style="width: 25%;">Tên sản phẩm</th>
+            <th style="width: 15%;">Giá</th>
+            <th style="width: 15%;">Hình ảnh</th>
+            <th style="width: 20%;">Thao tác</th>
         </tr>
     </thead>
     <tbody>
-        @foreach (var product in Model)
+        @foreach (var item in Model)
         {
             <tr>
-                <td>@product.Name</td>
-                <td>@product.Price</td>
-                <td>@product.Description</td>
-                <td>@product.Category?.Name</td>
+                <td>@item.Id</td>
+                <td>@item.Name</td>
+                <td>@item.Price VNĐ</td>
                 <td>
-
-                    <a asp-action="Display" asp-route-id="@product.Id">View</a> |
-
-                    <a asp-action="Update" asp-route-id="@product.Id">Edit</a> |
-
-                    <a asp-action="Delete" asp-route-id="@product.Id">Delete</a>
-
+                    <img src="@item.ImageUrl" alt="@item.Name" class="img-fixed" />
                 </td>
+                <td>
+                    <a asp-action="Update" asp-route-id="@item.Id"
+                       class="btn btn-warning btn-sm" title="Sửa">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </a>
+
+                    <form asp-action="Delete" method="post" asp-route-id="@item.Id" class="d-inline">
+                        <button type="submit" class="btn btn-danger btn-sm" title="Xóa">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </form>
+                </td>
+
             </tr>
         }
     </tbody>
 </table>
+<style>
+    .product-table {
+        table-layout: fixed;
+        width: 100%;
+    }
+
+        .product-table td, .product-table th {
+            vertical-align: middle;
+            text-align: center;
+        }
+
+    .img-fixed {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 4px;
+        border: 1px solid #ccc;
+    }
+</style>

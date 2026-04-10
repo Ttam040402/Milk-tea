@@ -1,7 +1,9 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Lab03.Models
 {
+    
     public class Category
     {
         [Key]
@@ -11,5 +13,8 @@ namespace Lab03.Models
         public string Name { get; set; }
 
         public List<Product>? Products { get; set; }
+        public List<Equipment>? Equipments { get; set; }
+
+        public bool IsForUserMenu { get; set; } = true;
     }
 }

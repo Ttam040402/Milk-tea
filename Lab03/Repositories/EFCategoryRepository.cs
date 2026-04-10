@@ -1,5 +1,6 @@
 ﻿using Lab03.Models;
 using Microsoft.EntityFrameworkCore;
+using Lab03.Data;
 
 namespace Lab03.Repositories
 {

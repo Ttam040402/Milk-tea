@@ -1,0 +1,64 @@
+﻿@model IEnumerable<Lab03.Models.Expiration>
+@{
+    ViewData["Title"] = "Hạn sử dụng";
+}
+
+<h2>Hạn sử dụng</h2>
+<a asp-action="Create" class="btn btn-primary mb-3">Thêm mới</a>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Tên sản phẩm</th>
+            <th>Ngày nhập</th>
+            <th>Ngày hết hạn</th>
+            <th>Số lượng </th>
+            <th>Thực trạng</th>
+            <th>Hành động</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            var daysUntilExpire = (item.NgayHetHan - DateTime.Now).TotalDays;
+            var isExpiringSoon = daysUntilExpire <= 3;
+
+            <tr class="@(isExpiringSoon ? "table-danger" : "")">
+                <td>@item.TenSanPham</td>
+                <td>@item.NgayNhap.ToString("dd/MM/yyyy")</td>
+                <td>@item.NgayHetHan.ToString("dd/MM/yyyy")</td>
+                <td>@item.SoLuongHuy</td>
+                <td>@item.ThucTrang</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.Id"
+                       class="btn btn-sm btn-warning" title="Chỉnh sửa">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </a>
+
+                    <a asp-action="Delete" asp-route-id="@item.Id"
+                       class="btn btn-sm btn-danger" title="Xóa">
+                        <i class="fa-solid fa-trash"></i>
+                    </a>
+                </td>
+
+            </tr>
+        }
+    </tbody>
+
+    @* <tbody> *@
+    @*     @foreach (var item in Model) *@
+    @*     { *@
+    @*         <tr> *@
+    @*             <td>@item.TenSanPham</td> *@
+    @*             <td>@item.NgayNhap.ToString("dd/MM/yyyy")</td> *@
+    @*             <td>@item.NgayHetHan.ToString("dd/MM/yyyy")</td> *@
+    @*             <td>@item.SoLuongHuy</td> *@
+    @*             <td>@item.ThucTrang</td> *@
+    @*             <td> *@
+    @*                 <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Sửa</a> *@
+    @*                 <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Xóa</a> *@
+    @*             </td> *@
+    @*         </tr> *@
+    @*     } *@
+    @* </tbody> *@
+</table>

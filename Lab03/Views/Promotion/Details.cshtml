@@ -1,0 +1,21 @@
+﻿@model Lab03.Models.Promotion
+@{
+    ViewBag.Title = Model.Title;
+}
+
+<h2 class="text-center" style="margin-top: 30px; margin-bottom: 20px;">@Model.Title</h2>
+
+<div class="d-flex justify-content-center align-items-center">
+    <!-- Ảnh bên trái -->
+    <div class="me-4">
+        <img src="@Model.ImageUrl" class="img-fluid"
+             style="max-width: 40%; height: auto; border-radius: 10px;"
+             alt="@Model.Title">
+    </div>
+
+    <!-- Nội dung bên phải -->
+    <div>
+        <p style="line-height: 1.8; text-align: left;">@Model.Description</p>
+        <a href="@Url.Action("Index", "Promotion")" class="btn btn-secondary">Quay lại</a>
+    </div>
+</div>

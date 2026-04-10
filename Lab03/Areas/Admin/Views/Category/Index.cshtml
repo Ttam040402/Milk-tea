@@ -1,0 +1,47 @@
+﻿@model IEnumerable<Lab03.Models.Category>
+
+@{
+    ViewData["Title"] = "Danh sách Danh Mục";
+}
+
+<h2>Danh sách Danh Mục</h2>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Tên danh mục</th>
+            <th>Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var category in Model)
+        {
+            <tr>
+                <td>@category.Name</td>
+                <td>
+                    <a asp-action="Update" asp-route-id="@category.Id"
+                       class="btn btn-sm btn-warning" title="Chỉnh sửa">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </a>
+
+                    <a asp-action="Delete" asp-route-id="@category.Id"
+                       class="btn btn-sm btn-danger" title="Xóa">
+                        <i class="fa-solid fa-trash"></i>
+                    </a>
+
+                    <a asp-action="Display" asp-route-id="@category.Id"
+                       class="btn btn-sm btn-info text-white" title="Xem chi tiết">
+                        <i class="fa-solid fa-eye"></i>
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a asp-action="Add" class="btn btn-primary">
+    <i class="fa-solid fa-plus"></i> Thêm Danh Mục
+</a>
+<a href="/Admin/Product/Index" class="btn btn-secondary">
+    <i class="fa-solid fa-arrow-left"></i> Quay lại
+</a>

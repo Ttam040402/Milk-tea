@@ -1,0 +1,986 @@
+﻿@model Lab03.Models.UpdateProfileViewModel
+@{
+	ViewData["Title"] = "Cập nhật hồ sơ";
+	var successMessage = TempData["SuccessMessage"] as string;
+}
+@if (!string.IsNullOrEmpty(successMessage))
+{
+	<div class="alert alert-success">
+		@successMessage
+	</div>
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>TeaDelight - User Profile</title>
+	<style>
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+			font-family: Arial, sans-serif;
+		}
+
+		body {
+			background-color: #fff8f8;
+			background-image: radial-gradient(#ffe0e0 1px, transparent 1px);
+			background-size: 20px 20px;
+		}
+
+		.container {
+			max-width: 1200px;
+			margin: 0 auto;
+			padding: 20px;
+		}
+
+		header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			padding: 10px 0;
+			border-bottom: 1px solid #ffc0c0;
+			margin-bottom: 20px;
+		}
+
+		.logo {
+			font-family: 'Be Vietnam Pro', sans-serif;
+			font-size: 28px;
+			color: #ff7e7e;
+		}
+
+		.search-bar {
+			display: flex;
+			border: 1px solid #ffb0b0;
+			border-radius: 20px;
+			padding: 5px 15px;
+			background: white;
+		}
+
+			.search-bar input {
+				border: none;
+				outline: none;
+				width: 200px;
+				font-size: 14px;
+			}
+
+			.search-bar button {
+				background: none;
+				border: none;
+				cursor: pointer;
+				color: #ff7e7e;
+			}
+
+		.user-actions {
+			display: flex;
+			align-items: center;
+			gap: 15px;
+		}
+
+		.cart-button, .user-button {
+			background: none;
+			border: none;
+			cursor: pointer;
+			color: #ff7e7e;
+			font-size: 20px;
+		}
+
+		.main-content {
+			display: flex;
+			gap: 20px;
+		}
+
+		.sidebar {
+			width: 220px;
+			background: white;
+			border-radius: 10px;
+			box-shadow: 0 2px 8px rgba(255, 126, 126, 0.2);
+			overflow: hidden;
+			height: fit-content;
+		}
+
+		.user-info {
+			padding: 20px;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 10px;
+			border-bottom: 1px solid #ffeaea;
+		}
+
+		.profile-pic {
+			width: 80px;
+			height: 80px;
+			border-radius: 50%;
+			background-color: #ffb6c1;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			overflow: hidden;
+		}
+
+			.profile-pic img {
+				width: 100%;
+				height: 100%;
+				object-fit: cover;
+			}
+
+		.login-text {
+			font-size: 14px;
+			color: #666;
+			text-align: center;
+			word-break: break-all;
+		}
+
+		.menu-item {
+			padding: 15px 20px;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			border-bottom: 1px solid #ffeaea;
+			cursor: pointer;
+			transition: background-color 0.3s;
+		}
+
+			.menu-item:hover {
+				background-color: #fff0f0;
+			}
+
+			.menu-item.active {
+				border-right: 4px solid #ff7e7e;
+				background-color: #fff0f0;
+			}
+
+			.menu-item i {
+				color: #ff7e7e;
+			}
+
+		.content-area {
+			flex: 1;
+			background: white;
+			border-radius: 10px;
+			box-shadow: 0 2px 8px rgba(255, 126, 126, 0.2);
+			padding: 20px;
+		}
+
+		.profile-section, .orders-section, .point-section {
+			padding: 15px;
+			background-color: #fff9f9;
+			border-radius: 8px;
+			margin-bottom: 20px;
+		}
+
+		.section-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 15px;
+			padding-bottom: 10px;
+			border-bottom: 1px solid #ffe0e0;
+		}
+
+		.section-title {
+			font-size: 18px;
+			color: #333;
+			font-weight: bold;
+		}
+
+		.action-button {
+			background-color: #ff7e7e;
+			color: white;
+			border: none;
+			padding: 5px 15px;
+			border-radius: 20px;
+			cursor: pointer;
+			font-size: 14px;
+			transition: background-color 0.3s;
+		}
+
+			.action-button:hover {
+				background-color: #ff6b6b;
+			}
+
+		.form-row {
+			margin-bottom: 15px;
+		}
+
+		.form-label {
+			display: block;
+			margin-bottom: 5px;
+			font-size: 14px;
+			color: #333;
+			font-weight: 500;
+		}
+
+		.form-input {
+			width: 100%;
+			padding: 10px;
+			border: 1px solid #ffe0e0;
+			border-radius: 5px;
+			outline: none;
+			font-size: 14px;
+		}
+
+			.form-input:focus {
+				border-color: #ff7e7e;
+			}
+
+		.gender-options {
+			display: flex;
+			gap: 20px;
+		}
+
+		.gender-option {
+			display: flex;
+			align-items: center;
+			gap: 5px;
+		}
+
+		textarea.form-input {
+			height: 100px;
+			resize: vertical;
+		}
+
+		.buttons-row {
+			display: flex;
+			justify-content: flex-end;
+			gap: 10px;
+			margin-top: 20px;
+		}
+
+		.secondary-button {
+			background-color: #f0f0f0;
+			color: #333;
+			border: none;
+			padding: 10px 20px;
+			border-radius: 5px;
+			cursor: pointer;
+			font-size: 14px;
+			transition: background-color 0.3s;
+		}
+
+			.secondary-button:hover {
+				background-color: #e0e0e0;
+			}
+
+		.primary-button {
+			background-color: #ff7e7e;
+			color: white;
+			border: none;
+			padding: 10px 20px;
+			border-radius: 5px;
+			cursor: pointer;
+			font-size: 14px;
+			transition: background-color 0.3s;
+		}
+
+			.primary-button:hover {
+				background-color: #ff6b6b;
+			}
+
+		/* Styles for orders section */
+		.order-item {
+			padding: 10px;
+			border: 1px solid #ffe0e0;
+			border-radius: 5px;
+			margin-bottom: 10px;
+			background-color: white;
+		}
+
+		.order-header {
+			display: flex;
+			justify-content: space-between;
+			margin-bottom: 10px;
+			padding-bottom: 5px;
+			border-bottom: 1px solid #ffe0e0;
+		}
+
+		.order-id {
+			font-weight: bold;
+			color: #333;
+		}
+
+		.order-date {
+			color: #666;
+			font-size: 14px;
+		}
+
+		.order-status {
+			background-color: #ffe0e0;
+			color: #ff7e7e;
+			padding: 2px 8px;
+			border-radius: 10px;
+			font-size: 12px;
+		}
+
+		.order-products {
+			display: flex;
+			gap: 10px;
+			margin-bottom: 10px;
+		}
+
+		.product-image {
+			width: 60px;
+			height: 60px;
+			border-radius: 5px;
+			background-color: #fff0f0;
+			overflow: hidden;
+		}
+
+			.product-image img {
+				width: 100%;
+				height: 100%;
+				object-fit: cover;
+			}
+
+		.order-details {
+			display: flex;
+			justify-content: space-between;
+			font-size: 14px;
+			color: #666;
+		}
+
+		.order-total {
+			font-weight: bold;
+			color: #ff7e7e;
+		}
+
+		.order-actions {
+			margin-top: 10px;
+			padding-top: 10px;
+			border-top: 1px solid #ffe0e0;
+			display: flex;
+			justify-content: flex-end;
+			gap: 10px;
+		}
+
+		.order-button {
+			background-color: white;
+			color: #ff7e7e;
+			border: 1px solid #ff7e7e;
+			padding: 5px 15px;
+			border-radius: 5px;
+			cursor: pointer;
+			font-size: 14px;
+			transition: all 0.3s;
+		}
+
+			.order-button:hover {
+				background-color: #fff0f0;
+			}
+
+			.order-button.primary {
+				background-color: #ff7e7e;
+				color: white;
+			}
+
+				.order-button.primary:hover {
+					background-color: #ff6b6b;
+				}
+
+		/* Mobile Menu Toggle */
+		.mobile-menu-toggle {
+			display: none;
+			position: fixed;
+			bottom: 20px;
+			right: 20px;
+			background: #ff7e7e;
+			color: white;
+			border: none;
+			border-radius: 50%;
+			width: 60px;
+			height: 60px;
+			font-size: 24px;
+			cursor: pointer;
+			box-shadow: 0 4px 12px rgba(255, 126, 126, 0.4);
+			z-index: 1000;
+		}
+
+		.sidebar-overlay {
+			display: none;
+			position: fixed;
+			top: 0;
+			left: 0;
+			right: 0;
+			bottom: 0;
+			background: rgba(0, 0, 0, 0.5);
+			z-index: 998;
+		}
+
+		/* RESPONSIVE DESIGN */
+		media (max-width: 768px) {
+			.container
+
+		{
+			padding: 10px;
+		}
+
+		header {
+			flex-wrap: wrap;
+			gap: 10px;
+		}
+
+		.logo {
+			font-size: 22px;
+		}
+
+		.search-bar {
+			display: none;
+		}
+
+		.main-content {
+			flex-direction: column;
+			gap: 0;
+		}
+
+		/* Sidebar becomes a slide-in menu on mobile */
+		.sidebar {
+			position: fixed;
+			left: -280px;
+			top: 0;
+			bottom: 0;
+			width: 280px;
+			z-index: 999;
+			transition: left 0.3s ease;
+			border-radius: 0;
+			max-height: 100vh;
+			overflow-y: auto;
+		}
+
+			.sidebar.active {
+				left: 0;
+			}
+
+		.sidebar-overlay.active {
+			display: block;
+		}
+
+		.mobile-menu-toggle {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+
+		.content-area {
+			width: 100%;
+			padding: 15px;
+			margin-top: 0;
+		}
+
+		.profile-section, .orders-section, .point-section {
+			padding: 10px;
+		}
+
+		.section-title {
+			font-size: 16px;
+		}
+
+		/* Form adjustments for mobile */
+		.form-group.row {
+			margin-bottom: 15px;
+		}
+
+			.form-group.row .col-md-3 {
+				width: 100%;
+				text-align: left !important;
+				margin-bottom: 5px;
+			}
+
+			.form-group.row .col-md-9 {
+				width: 100%;
+			}
+
+		.form-label {
+			font-size: 13px;
+			margin-bottom: 5px;
+		}
+
+		.form-input {
+			padding: 10px;
+			font-size: 14px;
+		}
+
+		.btn {
+			width: 100%;
+			padding: 12px;
+			font-size: 15px;
+		}
+
+		/* Point section mobile adjustments */
+		.card {
+			padding: 15px !important;
+		}
+
+		.card-body {
+			flex-direction: column;
+			text-align: center;
+		}
+
+			.card-body .me-3 {
+				margin-right: 0 !important;
+				margin-bottom: 10px;
+			}
+
+		.tier-row {
+			flex-direction: column;
+			gap: 5px;
+			text-align: center;
+		}
+
+		.tier-requirement {
+			font-size: 0.85rem !important;
+		}
+
+		/* User info mobile */
+		.login-text {
+			font-size: 12px;
+			max-width: 200px;
+		}
+
+		/* Order items mobile */
+		.order-header {
+			flex-direction: column;
+			gap: 8px;
+		}
+
+		.order-actions {
+			flex-wrap: wrap;
+		}
+
+		.order-button {
+			flex: 1;
+			min-width: 100px;
+		}
+
+		}
+
+		media (max-width: 480px) {
+			.logo
+
+		{
+			font-size: 20px;
+		}
+
+		.content-area {
+			padding: 10px;
+		}
+
+		.profile-section, .orders-section, .point-section {
+			padding: 8px;
+		}
+
+		.form-input {
+			font-size: 14px;
+			padding: 8px;
+		}
+
+		.section-title {
+			font-size: 15px;
+		}
+
+		.tier-row {
+			padding: 12px;
+		}
+
+		.conversion-note {
+			padding: 15px;
+			font-size: 0.9rem;
+		}
+
+		}
+	</style>
+</head>
+<body>
+	<div class="container">
+		<header>
+			<div class="logo">TeaDelight</div>
+		</header>
+
+		<!-- Mobile Menu Toggle Button -->
+		<button class="mobile-menu-toggle" id="mobileMenuToggle">☰</button>
+
+		<!-- Sidebar Overlay -->
+		<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+		<div class="main-content">
+			<div class="sidebar" id="sidebar">
+				<div class="user-info">
+					<div class="profile-pic">
+						<img src="~/images/logo.png" alt="avatar" />
+					</div>
+					<div class="login-text" id="username-display">Tên Đăng Nhập</div>
+				</div>
+
+				<div class="menu-item active">
+					<i>📋</i> Hồ Sơ
+				</div>
+				<div class="menu-item">
+					<i>🛒</i> Đơn Mua
+				</div>
+				<div class="menu-item">
+					<i>⭐</i> Điểm Tích Lũy
+				</div>
+			</div>
+
+			<div class="content-area">
+				<!-- Hồ sơ section -->
+				<div class="profile-section">
+					<div class="section-header">
+						<div class="section-title">Hồ Sơ Của Tôi</div>
+					</div>
+
+					@if (!string.IsNullOrEmpty(successMessage))
+					{
+						<div class="alert alert-success">
+							@successMessage
+						</div>
+					}
+					<form asp-action="Profile" method="post">
+						@Html.AntiForgeryToken()
+
+						<div class="form-group row mb-3">
+							<label asp-for="FullName" class="col-md-3 col-form-label text-left">Họ Tên</label>
+							<div class="col-md-9">
+								<input asp-for="FullName" class="form-control form-input" />
+								<span asp-validation-for="FullName" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div class="form-group row mb-3">
+							<label asp-for="Email" class="col-md-3 col-form-label text-left">Email</label>
+							<div class="col-md-9">
+								<input asp-for="Email" class="form-control form-input" style="pointer-events:none;" />
+								<span asp-validation-for="Email" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div class="form-group row mb-3">
+							<label asp-for="PhoneNumber" class="col-md-3 col-form-label text-left">Số Điện Thoại</label>
+							<div class="col-md-9">
+								<input asp-for="PhoneNumber" class="form-control form-input" />
+								<span asp-validation-for="PhoneNumber" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div class="form-group row mb-3">
+							<label asp-for="GioiTinh" class="col-md-3 col-form-label text-left">Giới Tính</label>
+							<div class="col-md-9">
+								<select asp-for="GioiTinh" class="form-control form-input">
+									<option value="">--Chọn--</option>
+									<option value="Nam" selected="@(Model.GioiTinh == "Nam" ? "selected" : "")">Nam</option>
+									<option value="Nữ" selected="@(Model.GioiTinh == "Nữ" ? "selected" : "")">Nữ</option>
+								</select>
+								<span asp-validation-for="GioiTinh" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div class="form-group row mb-4">
+							<label asp-for="NgaySinh" class="col-md-3 col-form-label text-left">Ngày Sinh</label>
+							<div class="col-md-9">
+								<input asp-for="NgaySinh" type="date" class="form-control form-input" />
+								<span asp-validation-for="NgaySinh" class="text-danger"></span>
+							</div>
+						</div>
+
+						<div class="form-group row">
+							<div class="col-md-9 offset-md-3">
+								<button type="submit" class="btn btn-primary primary-button">Cập nhật</button>
+							</div>
+						</div>
+					</form>
+
+					@section Scripts {
+						@{
+							await Html.RenderPartialAsync("_ValidationScriptsPartial");
+						}
+					}
+				</div>
+
+				<!-- Đơn mua section -->
+				<div class="orders-section" style="display: none;">
+					<div class="section-header">
+						<div class="section-title">Đơn Mua của Tôi</div>
+					</div>
+
+					<div id="orders-container">
+						<div class="text-center" style="padding: 20px;">
+							<p>Đang tải đơn hàng...</p>
+						</div>
+					</div>
+				</div>
+
+				<!-- Điểm tích lũy section -->
+				<div class="point-section" @(User.Identity.IsAuthenticated ? "" : "style='display: none;'")>
+					<div class="section-header">
+						<div class="section-title">Điểm Tích Lũy & Hạng Thành Viên</div>
+					</div>
+
+					<!-- Welcome Card -->
+					<div class="card shadow-sm border-0 mb-4" style="background: linear-gradient(135deg, #e9f8fb 0%, #f0fdff 100%);">
+						<div class="card-body d-flex align-items-center">
+							<div class="me-3" style="font-size: 2rem; color: #007B8A;">
+								🪙
+							</div>
+							<div>
+								<h5 class="mb-1">Xin chào, <strong>@User.Identity.Name</strong>!</h5>
+								<p class="mb-0 text-muted">
+									Điểm tích lũy hiện tại của bạn là:
+									<strong class="text-success" style="font-size: 1.3rem;">@(ViewBag.CurrentPoint ?? 0) điểm</strong>
+								</p>
+								<p class="mb-0 text-danger fw-semibold">Điểm tích lũy của bạn sẽ hết hạn vào 23 giờ 59 phút ngày 31/12/2025</p>
+							</div>
+						</div>
+					</div>
+
+					<!-- Tiers Overview -->
+					<div class="tiers-overview" style="background: white; border-radius: 15px; padding: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+						<div class="tiers-title" style="font-size: 1.4rem; font-weight: bold; margin-bottom: 20px; color: #333; text-align: center;">
+							📊 Các Hạng Thành Viên
+						</div>
+
+						<div class="tier-row" style="display: flex; justify-content: space-between; align-items: center; padding: 15px; margin-bottom: 10px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #CD7F32;">
+							<div class="tier-name" style="display: flex; align-items: center; gap: 10px;">
+								<span style="font-size: 1.5rem;">🥉</span>
+								<span style="font-weight: bold; color: #CD7F32;">Đồng</span>
+							</div>
+							<div class="tier-requirement" style="color: #666; font-size: 0.9rem;">
+								Mặc định (0 - 29 điểm)
+							</div>
+						</div>
+
+						<div class="tier-row" style="display: flex; justify-content: space-between; align-items: center; padding: 15px; margin-bottom: 10px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #C0C0C0;">
+							<div class="tier-name" style="display: flex; align-items: center; gap: 10px;">
+								<span style="font-size: 1.5rem;">🥈</span>
+								<span style="font-weight: bold; color: #C0C0C0;">Bạc</span>
+							</div>
+							<div class="tier-requirement" style="color: #666; font-size: 0.9rem;">
+								30+ điểm (≥ 300.000 VNĐ)
+							</div>
+						</div>
+
+						<div class="tier-row" style="display: flex; justify-content: space-between; align-items: center; padding: 15px; margin-bottom: 10px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #FFD700;">
+							<div class="tier-name" style="display: flex; align-items: center; gap: 10px;">
+								<span style="font-size: 1.5rem;">🥇</span>
+								<span style="font-weight: bold; color: #FFD700;">Vàng</span>
+							</div>
+							<div class="tier-requirement" style="color: #666; font-size: 0.9rem;">
+								100+ điểm (≥ 1.000.000 VNĐ)
+							</div>
+						</div>
+
+						<div class="tier-row" style="display: flex; justify-content: space-between; align-items: center; padding: 15px; margin-bottom: 10px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #B9F2FF;">
+							<div class="tier-name" style="display: flex; align-items: center; gap: 10px;">
+								<span style="font-size: 1.5rem;">💎</span>
+								<span style="font-weight: bold; color: #4A90E2;">Kim Cương</span>
+							</div>
+							<div class="tier-requirement" style="color: #666; font-size: 0.9rem;">
+								200+ điểm (≥ 2.000.000 VNĐ)
+							</div>
+						</div>
+					</div>
+
+					<!-- Conversion Note -->
+					<div class="conversion-note" style="background: linear-gradient(135deg, #fff3cd, #ffeaa7); border-radius: 10px; padding: 20px; margin-top: 20px; text-align: center; border-left: 4px solid #ffc107;">
+						<div style="font-size: 1.1rem; font-weight: bold; color: #856404; margin-bottom: 5px;">
+							💡 Quy Đổi Điểm
+						</div>
+						<div style="color: #856404;">
+							<strong>1 Điểm tích lũy = 10.000 VNĐ</strong>
+						</div>
+						<div style="font-size: 0.9rem; color: #6c757d; margin-top: 8px;">
+							Tích lũy điểm qua mỗi đơn hàng để nâng hạng thành viên và nhận nhiều ưu đãi hấp dẫn!
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		document.addEventListener('DOMContentLoaded', function() {
+			const menuItems = document.querySelectorAll('.menu-item');
+			const profileSection = document.querySelector('.profile-section');
+			const ordersSection = document.querySelector('.orders-section');
+			const pointSection = document.querySelector('.point-section');
+			const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+			const sidebar = document.getElementById('sidebar');
+			const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+			// Mobile menu toggle
+			mobileMenuToggle.addEventListener('click', function() {
+				sidebar.classList.toggle('active');
+				sidebarOverlay.classList.toggle('active');
+			});
+
+			sidebarOverlay.addEventListener('click', function() {
+				sidebar.classList.remove('active');
+				sidebarOverlay.classList.remove('active');
+			});
+
+			// Menu items click
+			menuItems.forEach(item => {
+				item.addEventListener('click', function() {
+					menuItems.forEach(i => i.classList.remove('active'));
+					this.classList.add('active');
+
+					profileSection.style.display = 'none';
+					ordersSection.style.display = 'none';
+					pointSection.style.display = 'none';
+
+					if (this.textContent.includes('Hồ Sơ')) {
+						profileSection.style.display = 'block';
+					} else if (this.textContent.includes('Đơn Mua')) {
+						ordersSection.style.display = 'block';
+						loadOrders();
+					} else if (this.textContent.includes('Điểm Tích Lũy')) {
+						pointSection.style.display = 'block';
+					}
+
+					// Close mobile menu after selection
+					if (window.innerWidth <= 768) {
+						sidebar.classList.remove('active');
+						sidebarOverlay.classList.remove('active');
+					}
+				});
+			});
+
+			function loadOrders() {
+				const ordersContainer = document.getElementById('orders-container');
+				ordersContainer.innerHTML = `
+					<div class="loading" style="text-align: center; padding: 20px;">
+						<p>Đang tải đơn hàng...</p>
+					</div>
+				`;
+
+				fetch('/User/Orders')
+					.then(response => {
+						if (!response.ok) throw new Error('Network response was not ok');
+						return response.text();
+					})
+					.then(html => {
+						ordersContainer.innerHTML = html;
+						setupOrderEvents();
+					})
+					.catch(error => {
+						console.error('Error:', error);
+						ordersContainer.innerHTML = `
+							<div class="error-message" style="text-align: center; padding: 20px; color: #ff6b6b;">
+								<p>Đã xảy ra lỗi khi tải đơn hàng. Vui lòng thử lại.</p>
+								<button onclick="loadOrders()" class="primary-button">Thử lại</button>
+							</div>
+						`;
+					});
+			}
+
+			// function setupOrderEvents() {
+			// 	document.querySelectorAll('.order-button.detail').forEach(button => {
+			// 		button.addEventListener('click', function() {
+			// 			const orderId = this.dataset.orderId;
+			// 			window.location.href = `/User/OrderDetail/${orderId}`;
+			// 		});
+			// 	});
+
+			// 	document.querySelectorAll('.order-button.track').forEach(button => {
+			// 		button.addEventListener('click', function() {
+			// 			const orderId = this.dataset.orderId;
+			// 			alert(`Theo dõi đơn hàng #${orderId}\n\nĐơn hàng đang trên đường giao đến bạn.`);
+			// 		});
+			// 	});
+
+			// 	document.querySelectorAll('.order-button.reorder').forEach(button => {
+			// 		button.addEventListener('click', function() {
+			// 			const orderId = this.dataset.orderId;
+			// 			if (confirm(`Bạn muốn mua lại đơn hàng #${orderId}?`)) {
+			// 				fetch(`/Order/Reorder/${orderId}`, { method: 'POST' })
+			// 					.then(response => response.json())
+			// 					.then(data => {
+			// 						if (data.success) {
+			// 							alert('Đã thêm sản phẩm vào giỏ hàng!');
+			// 							window.location.href = '/Cart';
+			// 						} else {
+			// 							alert('Có lỗi xảy ra: ' + (data.message || ''));
+			// 						}
+			// 					})
+			// 					.catch(error => {
+			// 						console.error('Error:', error);
+			// 						alert('Có lỗi xảy ra khi xử lý yêu cầu');
+			// 					});
+			// 			}
+			// 		});
+			// 	});
+			// }
+					function setupOrderEvents() {
+			document.querySelectorAll('.order-button.detail').forEach(button => {
+				button.addEventListener('click', function() {
+					const orderId = this.dataset.orderId;
+					window.location.href = `/User/OrderDetail/${orderId}`;
+				});
+			});
+
+			// XỬ LÝ NÚT HỦY ĐƠN HÀNG - BỎ TOKEN
+			document.querySelectorAll('.cancel-order-btn').forEach(button => {
+				button.addEventListener('click', function() {
+					const orderId = this.dataset.orderId;
+					if (confirm('Bạn có chắc chắn muốn hủy đơn hàng này?')) {
+						fetch('/User/CancelOrder', {
+							method: 'POST',
+							headers: {
+								'Content-Type': 'application/json'
+							},
+							body: JSON.stringify({ OrderId: parseInt(orderId) })
+						})
+						.then(response => response.json())
+						.then(data => {
+							if (data.success) {
+								alert(data.message || 'Đã hủy đơn hàng thành công!');
+								loadOrders();
+							} else {
+								alert(data.message || 'Không thể hủy đơn hàng');
+							}
+						})
+						.catch(error => {
+							console.error('Error:', error);
+							alert('Có lỗi xảy ra khi hủy đơn hàng');
+						});
+					}
+				});
+			});
+
+			document.querySelectorAll('.order-button.track').forEach(button => {
+				button.addEventListener('click', function() {
+					const orderId = this.dataset.orderId;
+					alert(`Theo dõi đơn hàng #${orderId}\n\nĐơn hàng đang trên đường giao đến bạn.`);
+				});
+			});
+
+			document.querySelectorAll('.order-button.reorder').forEach(button => {
+				button.addEventListener('click', function() {
+					const orderId = this.dataset.orderId;
+					if (confirm(`Bạn muốn mua lại đơn hàng #${orderId}?`)) {
+						fetch(`/Order/Reorder/${orderId}`, { method: 'POST' })
+							.then(response => response.json())
+							.then(data => {
+								if (data.success) {
+									alert('Đã thêm sản phẩm vào giỏ hàng!');
+									window.location.href = '/Cart';
+								} else {
+									alert('Có lỗi xảy ra: ' + (data.message || ''));
+								}
+							})
+							.catch(error => {
+								console.error('Error:', error);
+								alert('Có lỗi xảy ra khi xử lý yêu cầu');
+							});
+					}
+				});
+			});
+		}
+			menuItems[0].click();
+		});
+
+		document.getElementById("username-display").innerText = "@User.Identity.Name";
+	</script>
+</body>
+</html>

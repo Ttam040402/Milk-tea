@@ -84,7 +84,7 @@ namespace Lab03.Areas.Identity.Pages.Account
             ///     directly from your code. This API may change or be removed in future releases.
             /// </summary>
             [Required]
-            [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
+            [StringLength(100, ErrorMessage = "{0} phải có độ dài tối thiểu là {2} và tối đa là {1} ký tự.", MinimumLength = 6)]
             [DataType(DataType.Password)]
             [Display(Name = "Password")]
             public string Password { get; set; }
@@ -95,11 +95,19 @@ namespace Lab03.Areas.Identity.Pages.Account
             /// </summary>
             [DataType(DataType.Password)]
             [Display(Name = "Confirm password")]
-            [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
+            [Compare("Password", ErrorMessage = "Mật khẩu và mật khẩu xác nhận không khớp.")]
             public string ConfirmPassword { get; set; }
             public string? Role { get; set; }
             [ValidateNever]
             public IEnumerable<SelectListItem> RoleList { get; set; }
+            //[Required(ErrorMessage = "Vui lòng nhập số điện thoại")]
+            //[Phone(ErrorMessage = "Số điện thoại không hợp lệ")]
+            //[Display(Name = "Số điện thoại")]
+            [Required(ErrorMessage = "Vui lòng nhập số điện thoại")]
+            [StringLength(11, MinimumLength = 10, ErrorMessage = "Số điện thoại phải có từ 10-11 số")]
+            [RegularExpression(@"^\d{10,11}$", ErrorMessage = "Số điện thoại chỉ được chứa số và có độ dài 10-11 ký tự")]
+            [Display(Name = "Số điện thoại")]
+            public string PhoneNumber { get; set; }
         }
 
 
@@ -108,9 +116,8 @@ namespace Lab03.Areas.Identity.Pages.Account
             if (!_roleManager.RoleExistsAsync(SD.Role_Customer).GetAwaiter().GetResult())
             {
                 _roleManager.CreateAsync(new IdentityRole(SD.Role_Customer)).GetAwaiter().GetResult();
-                _roleManager.CreateAsync(new IdentityRole(SD.Role_Employee)).GetAwaiter().GetResult();
                 _roleManager.CreateAsync(new IdentityRole(SD.Role_Admin)).GetAwaiter().GetResult();
-                _roleManager.CreateAsync(new IdentityRole(SD.Role_Company)).GetAwaiter().GetResult();
+     
             }
             Input = new()
             {
@@ -134,11 +141,14 @@ namespace Lab03.Areas.Identity.Pages.Account
                 user.Fullname = Input.FullName;
                 await _userStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
                 await _emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
+                await _userManager.SetPhoneNumberAsync(user, Input.PhoneNumber);
                 var result = await _userManager.CreateAsync(user, Input.Password);
 
                 if (result.Succeeded)
                 {
-                    _logger.LogInformation("User created a new account with password.");
+                    _logger.LogInformation("Người dùng đã tạo một tài khoản mới với mật khẩu.");
+
+                    // Thêm vai trò cho người dùng
                     if (!String.IsNullOrEmpty(Input.Role))
                     {
                         await _userManager.AddToRoleAsync(user, Input.Role);
@@ -147,6 +157,7 @@ namespace Lab03.Areas.Identity.Pages.Account
                     {
                         await _userManager.AddToRoleAsync(user, SD.Role_Customer);
                     }
+
                     var userId = await _userManager.GetUserIdAsync(user);
                     var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
                     code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
@@ -157,16 +168,26 @@ namespace Lab03.Areas.Identity.Pages.Account
                         protocol: Request.Scheme);
 
                     await _emailSender.SendEmailAsync(Input.Email, "Confirm your email",
-                        $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
+                        $"Vui lòng xác nhận tài khoản của bạn bằng cách <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>Bấm Vào đây</a>.");
 
                     if (_userManager.Options.SignIn.RequireConfirmedAccount)
                     {
-                        return RedirectToPage("RegisterConfirmation", new { email = Input.Email, returnUrl = returnUrl });
+                        return RedirectToPage("Xác nhận đăng ký", new { email = Input.Email, returnUrl = returnUrl });
                     }
                     else
                     {
+                        // Đăng nhập người dùng mới tạo
                         await _signInManager.SignInAsync(user, isPersistent: false);
-                        return LocalRedirect(returnUrl);
+
+                        // Kiểm tra vai trò và chuyển hướng tương ứng
+                        if (Input.Role == SD.Role_Admin)
+                        {
+                            return LocalRedirect("/Admin/Admin/Index"); // Chuyển hướng đến trang Admin
+                        }
+                        else
+                        {
+                            return LocalRedirect("/User/Index"); // Chuyển hướng đến trang Customer
+                        }
                     }
                 }
                 foreach (var error in result.Errors)
@@ -178,6 +199,7 @@ namespace Lab03.Areas.Identity.Pages.Account
             // If we got this far, something failed, redisplay form
             return Page();
         }
+
 
         private ApplicationUser CreateUser()
         {

@@ -1,0 +1,121 @@
+﻿<!--using Microsoft.AspNetCore.Identity-->
+
+@{
+    ViewData["Title"] = "Chính sách thành viên";
+}
+
+<div class="policy-container container py-4">
+
+    <h2 class="section-title text-center mb-4">🎉 Chính Sách Thành Viên</h2>
+
+    <!-- Điểm Tích Lũy -->
+    <section class="policy-section mt-4">
+        <h3 class="section-subtitle">Điểm Tích Lũy</h3>
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover policy-table mt-2">
+                <thead class="table-header">
+                    <tr>
+                        <th>Hạng</th>
+                        <th>Mức Tiền</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Đồng</td>
+                        <td>Lần đầu đăng ký</td>
+                    </tr>
+                    <tr>
+                        <td>Bạc</td>
+                        <td>> 300.000 VNĐ</td>
+                    </tr>
+                    <tr>
+                        <td>Vàng</td>
+                        <td>> 1.000.000 VNĐ</td>
+                    </tr>
+                    <tr>
+                        <td>Kim Cương</td>
+                        <td>> 2.000.000 VNĐ</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Quy đổi điểm -->
+    <section class="policy-section mt-5">
+        <h3 class="section-subtitle">Quy Đổi Điểm Thưởng</h3>
+        <p class="conversion-note"><strong>10.000 VNĐ = 1 điểm</strong></p>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover policy-table mt-2">
+                <thead class="table-header">
+                    <tr>
+                        <th>Mức điểm</th>
+                        <th>Quyền lợi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>50 điểm</td>
+                        <td>2 ly size M + Phần bánh ngọt</td>
+                    </tr>
+                    <tr>
+                        <td>100 điểm</td>
+                        <td>3 ly size L + Phần bánh ngọt + Quà tặng nhỏ</td>
+                    </tr>
+                    <tr>
+                        <td>200 điểm</td>
+                        <td>4 ly size L + 2 topping + Bánh ngọt + Quà tặng nhỏ</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Phúc Lợi -->
+    <section class="policy-section mt-5 mb-5">
+        <h3 class="section-subtitle">Phúc Lợi Theo Hạng</h3>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover policy-table mt-2">
+                <thead class="table-header">
+                    <tr>
+                        <th>Hạng</th>
+                        <th>Phúc Lợi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Đồng</td>
+                        <td>-</td>
+                    </tr>
+                    <tr>
+                        <td>Bạc</td>
+                        <td>
+                            • Tặng size M → L miễn phí 1 lần/tháng.<br />
+                            • Thức uống miễn phí size M trong ngày sinh nhật.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Vàng</td>
+                        <td>
+                            • Nhân đôi điểm tích lũy.<br />
+                            • Tặng size M → L miễn phí 3 lần/tháng.<br />
+                            • Thức uống miễn phí size M trong ngày sinh nhật.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Kim Cương</td>
+                        <td>
+                            • Nhân 2.5 điểm tích lũy.<br />
+                            • Dùng thử sản phẩm mới miễn phí.<br />
+                            • Tặng size M → L miễn phí 5 lần/tháng.<br />
+                            • Thức uống miễn phí size M trong ngày sinh nhật.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>

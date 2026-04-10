@@ -1,0 +1,128 @@
+﻿@model IEnumerable<Lab03.Models.Discount>
+@{
+    ViewData["Title"] = "Danh sách ưu đãi";
+}
+
+<div class="container py-4">
+    <h2 class="text-center mb-4">🎁 Ưu đãi hiện có</h2>
+
+    <div class="row">
+        @foreach (var item in Model)
+        {
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-header text-white fw-bold
+                        @(item.Type == Lab03.Models.DiscountType.Percentage ? "bg-gradient bg-info" : "bg-gradient bg-warning")">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span>Mã: @item.Code</span>
+                            <span class="badge bg-light text-dark">
+                                @(item.Type == Lab03.Models.DiscountType.Percentage ? "Giảm theo %" : "Giảm tiền")
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <h5 class="card-title text-primary fw-bold">@item.Name</h5>
+
+                        @if (!string.IsNullOrEmpty(item.Description))
+                        {
+                            <p class="card-text text-muted fst-italic small">@item.Description</p>
+                        }
+
+                        <div class="bg-light rounded p-3 mb-3">
+                            <div class="d-flex justify-content-between border-bottom py-1">
+                                <span><i class="fas fa-barcode me-2 text-secondary"></i><strong>Mã ưu đãi:</strong></span>
+                                <span>@item.Code</span>
+                            </div>
+
+                            <div class="d-flex justify-content-between border-bottom py-1">
+                                <span><i class="fas fa-tags me-2 text-secondary"></i><strong>Loại ưu đãi:</strong></span>
+                                <span>@(item.Type == Lab03.Models.DiscountType.Percentage ? "Giảm theo %" : "Giảm tiền trực tiếp")</span>
+                            </div>
+
+                            <div class="d-flex justify-content-between border-bottom py-1">
+                                <span><i class="fas fa-percent me-2 text-secondary"></i><strong>Giảm giá:</strong></span>
+                                <span class="text-danger fw-bold">
+                                  @if (item.Type == Lab03.Models.DiscountType.Percentage)
+{
+    <text>
+        @(item.Value > 100 ? "Giá trị không hợp lệ" : item.Value + "%")
+    </text>
+}
+else
+{
+    <text>
+        @String.Format("{0:N0} VNĐ", item.Value)
+    </text>
+}
+
+                                </span>
+                            </div>
+
+                            <div class="d-flex justify-content-between border-bottom py-1">
+                                <span><i class="fas fa-money-bill me-2 text-secondary"></i><strong>Đơn tối thiểu:</strong></span>
+                                <span>@(item.MinimumOrderValue > 0 ? String.Format("{0:N0} VNĐ", item.MinimumOrderValue) : "Không yêu cầu")</span>
+                            </div>
+
+                            <div class="d-flex justify-content-between border-bottom py-1">
+                                <span><i class="fas fa-coins me-2 text-secondary"></i><strong>Giảm tối đa:</strong></span>
+                                <span>@(item.MaximumDiscountAmount > 0 ? String.Format("{0:N0} VNĐ", item.MaximumDiscountAmount) : "Không giới hạn")</span>
+                            </div>
+
+                            <div class="d-flex justify-content-between border-bottom py-1">
+                                <span><i class="fas fa-calendar-alt me-2 text-secondary"></i><strong>Bắt đầu:</strong></span>
+                                <span>@item.StartDate.ToString("dd/MM/yyyy")</span>
+                            </div>
+
+                            <div class="d-flex justify-content-between border-bottom py-1">
+                                <span><i class="fas fa-calendar-check me-2 text-secondary"></i><strong>Kết thúc:</strong></span>
+                                <span>@item.EndDate.ToString("dd/MM/yyyy")</span>
+                            </div>
+
+                            <div class="d-flex justify-content-between border-bottom py-1">
+                                <span><i class="fas fa-info-circle me-2 text-secondary"></i><strong>Trạng thái:</strong></span>
+                                <span class="fw-bold @(item.IsActive ? "text-success" : "text-danger")">
+                                    @(item.IsActive ? "Đang hoạt động" : "Đã tắt")
+                                </span>
+                            </div>
+
+                            <div class="d-flex justify-content-between pt-1">
+                                <span><i class="fas fa-repeat me-2 text-secondary"></i><strong>Giới hạn sử dụng:</strong></span>
+                                <span>
+                                    @(item.UsageLimit > 0 ? $"{item.UsageCount}/{item.UsageLimit} lần" : "Không giới hạn")
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer bg-white border-0">
+                        <button class="btn btn-outline-primary w-100" onclick="copyToClipboard('@item.Code')">
+                            <i class="fas fa-copy me-2"></i> Sao chép mã
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (!Model.Any())
+        {
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-info-circle me-2"></i>Hiện tại không có ưu đãi nào.
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(function () {
+                alert('✅ Đã sao chép mã: ' + text);
+            }, function () {
+                alert('❌ Không thể sao chép mã');
+            });
+        }
+    </script>
+}

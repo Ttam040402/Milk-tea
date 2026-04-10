@@ -1,17 +1,148 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
-}
-@model Lab03.Models.Product
-<h2>@Model.Name</h2>
-<div>
-    <h3>Price: @Model.Price</h3>
-    <p>@Model.Description</p>
-    @if (!string.IsNullOrEmpty(Model.ImageUrl))
-    {
-        <img src="@Model.ImageUrl" alt="Product Image" style="max-width:
-200px;" />
-    }
+﻿@model Lab03.Models.Product
+
+<div class="container my-5">
+    <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+        <div class="card-body p-0">
+            <div class="row g-0">
+                <!-- Hình ảnh sản phẩm -->
+                <div class="col-lg-6 d-flex align-items-center justify-content-center bg-light p-4">
+                    @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                    {
+                        <img src="@Model.ImageUrl" alt="@Model.Name" class="img-fluid rounded-3" style="max-height: 400px; object-fit: contain;" />
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted py-5">
+                            <i class="fas fa-image fa-4x mb-3"></i>
+                            <p class="mb-0">Không có hình ảnh</p>
+                        </div>
+                    }
+                </div>
+
+                <!-- Thông tin sản phẩm -->
+                <div class="col-lg-6 p-4 p-xl-5">
+                    <h1 class="fw-bold mb-3 text-center">@Model.Name</h1>
+
+                    <!-- Giá sản phẩm -->
+                    <div class="d-flex justify-content-center mb-4">
+                        <span class="badge bg-transparent border border-success text-success fs-6 fw-semibold px-4 py-2 rounded-pill">
+                            <span id="priceDisplay">@string.Format("{0:N0} VNĐ", Model.Price)</span>
+                        </span>
+                    </div>
+
+                    <!-- Mô tả sản phẩm -->
+                    <div class="mb-4">
+                        <h5 class="fw-semibold mb-2">Mô tả sản phẩm</h5>
+                        <p class="text-secondary mb-0">@Model.Description</p>
+                    </div>
+
+                    <!-- Chọn size (nếu có) -->
+                    @if (Model.ProductSizes != null && Model.ProductSizes.Any())
+                    {
+                        <div class="mb-4">
+                            <h5 class="fw-semibold mb-3">Tùy chọn size</h5>
+                            <div class="d-flex flex-wrap gap-2">
+                                <div class="form-check border rounded-3 p-0">
+                                    <input class="form-check-input d-none" type="radio" name="sizeOption" id="noSize" value="" data-price="@Model.Price" checked>
+                                    <label class="form-check-label px-4 py-2 d-block cursor-pointer rounded-3" for="noSize">
+                                        <span class="d-block fw-medium">Size S</span>
+                                        <span class="d-block text-success">@string.Format("{0:N0} VNĐ", Model.Price)</span>
+                                    </label>
+                                </div>
+
+                                @foreach (var size in Model.ProductSizes)
+                                {
+                                    <div class="form-check border rounded-3 p-0">
+                                        <input class="form-check-input d-none" type="radio" name="sizeOption" id="size@(size.Id)" value="@size.Id" data-price="@size.Price">
+                                        <label class="form-check-label px-4 py-2 d-block cursor-pointer rounded-3" for="size@(size.Id)">
+                                            <span class="d-block fw-medium">Size @size.Size</span>
+                                            <span class="d-block text-success">@string.Format("{0:N0} VNĐ", size.Price)</span>
+                                        </label>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Form thêm vào giỏ hàng -->
+                    <form asp-controller="ShoppingCart" asp-action="AddToCart" method="post" class="mt-4">
+                        <input type="hidden" name="productId" value="@Model.Id" />
+                        <input type="hidden" name="productSizeId" id="selectedSizeId" value="" />
+
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="input-group" style="width: 120px;">
+                                <button class="btn btn-white border border-success text-success" type="button" id="decrement">-</button>
+                                <input type="number" name="quantity" value="1" min="1" class="form-control text-center border-success" id="quantityInput">
+                                <button class="btn btn-white border border-success text-success" type="button" id="increment">+</button>
+                            </div>
+
+                            <button type="submit" class="btn btn-success flex-grow-1 py-2">
+                                <i class="fas fa-shopping-cart me-2"></i>Thêm vào giỏ hàng
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Nút quay lại -->
+                    <a asp-action="Index" class="btn btn-outline-primary mt-3 w-100 py-2">
+                        <i class="fas fa-arrow-left me-2"></i>Quay về thực đơn
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
-<a asp-action="Index">Back to List</a>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Xử lý chọn size và cập nhật giá
+        const sizeOptions = document.querySelectorAll('input[name="sizeOption"]');
+        const priceDisplay = document.getElementById("priceDisplay");
+        const selectedSizeIdInput = document.getElementById("selectedSizeId");
+
+        sizeOptions.forEach(option => {
+            option.addEventListener('change', function() {
+                if (this.checked) {
+                    const price = this.getAttribute('data-price');
+                    priceDisplay.textContent = Number(price).toLocaleString('vi-VN') + ' VNĐ';
+                    selectedSizeIdInput.value = this.value;
+                }
+            });
+        });
+
+        // Xử lý tăng/giảm số lượng
+        const incrementBtn = document.getElementById('increment');
+        const decrementBtn = document.getElementById('decrement');
+        const quantityInput = document.getElementById('quantityInput');
+
+        incrementBtn.addEventListener('click', function() {
+            quantityInput.value = parseInt(quantityInput.value) + 1;
+        });
+
+        decrementBtn.addEventListener('click', function() {
+            if (parseInt(quantityInput.value) > 1) {
+                quantityInput.value = parseInt(quantityInput.value) - 1;
+            }
+        });
+    });
+</script>
+
+<style>
+    .form-check-input:checked + label {
+        background-color: #f8f9fa;
+        border-color: #0d6efd !important;
+        box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.25);
+    }
+
+    .cursor-pointer {
+        cursor: pointer;
+    }
+
+    .form-check-label:hover {
+        background-color: #f8f9fa;
+    }
+
+    /* Thêm hiệu ứng khi hover nút số lượng */
+    #increment:hover, #decrement:hover {
+        background-color: #e9f5ee !important;
+    }
+</style>

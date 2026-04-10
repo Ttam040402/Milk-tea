@@ -1,0 +1,167 @@
+﻿@using Lab03.Models
+@{
+    ViewData["Title"] = "Báo cáo doanh thu";
+    var doanhThuTuan = (List<DoanhThuViewModel>)ViewBag.DoanhThuTuan;
+    var doanhThuThang = (List<DoanhThuViewModel>)ViewBag.DoanhThuThang;
+    var doanhThuNam = (List<DoanhThuViewModel>)ViewBag.DoanhThuNam;
+}
+
+<h1 class="text-center text-primary mt-4">📊 Báo cáo doanh thu</h1>
+
+<div class="container mt-5">
+    <div class="accordion" id="accordionDoanhThu">
+        @foreach (var label in new[] { "Tuan", "Thang", "Nam" })
+        {
+            var title = label == "Tuan" ? "🗓 Doanh thu theo tuần" :
+            label == "Thang" ? "📅 Doanh thu theo tháng" : "📆 Doanh thu theo năm";
+            var list = label == "Tuan" ? doanhThuTuan :
+            label == "Thang" ? doanhThuThang : doanhThuNam;
+            var tong = label == "Tuan" ? ViewBag.TongDoanhThuTuan :
+            label == "Thang" ? ViewBag.TongDoanhThuThang : ViewBag.TongDoanhThuNam;
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="heading@label">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse@label" aria-expanded="false" aria-controls="collapse@label">
+                        @title
+                    </button>
+                </h2>
+                <div id="collapse@label" class="accordion-collapse collapse" aria-labelledby="heading@label" data-bs-parent="#accordionDoanhThu">
+                    <div class="accordion-body">
+                        <div class="d-flex justify-content-end mb-2">
+                            <button class="btn btn-outline-primary me-2" onclick="toggleView('@label', 'chart')">📊 Biểu đồ</button>
+                            <button class="btn btn-outline-secondary" onclick="toggleView('@label', 'table')">📋 Bảng</button>
+                        </div>
+
+                        <!-- Bảng -->
+                        <div id="table-@label">
+                            <table class="table table-bordered table-striped">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>@(label == "Nam" ? "Tháng" : "Ngày")</th>
+                                        <th>Tên sản phẩm</th>
+                                        <th>Số lượng bán</th>
+                                        <th>Doanh thu</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="table-info fw-bold">
+                                        <td colspan="3" class="text-end text-success">💰 Tổng doanh thu:</td>
+                                        <td>@((tong ?? 0m).ToString("N0")) VNĐ</td>
+                                    </tr>
+                                    @foreach (var item in list)
+                                    {
+                                        <tr>
+                                            <td>@item.Ngay</td>
+                                            <td>@item.TenSanPham</td>
+                                            <td>@item.SoLuongBan</td>
+                                            <td>@item.DoanhThu.ToString("N0") VNĐ</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Biểu đồ -->
+                        <div id="chart-@label" style="display: none;">
+                            <canvas id="chartCanvas-@label" height="150"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+            function toggleView(label, type) {
+            // Ẩn tất cả phần Bảng & Biểu đồ của Tuần – Tháng – Năm
+            ['Tuan', 'Thang', 'Nam'].forEach(l => {
+                document.getElementById('table-' + l).style.display = 'none';
+                document.getElementById('chart-' + l).style.display = 'none';
+            });
+
+            // Chỉ hiện phần người dùng chọn
+            document.getElementById(type + '-' + label).style.display = 'block';
+        }
+                // Khi accordion được mở -> reset hiển thị đúng phần đang xem
+        document.addEventListener('shown.bs.collapse', function (e) {
+            let label = e.target.id.replace('collapse', '');
+
+            // Reset tất cả mục về trạng thái ẩn
+            ['Tuan','Thang','Nam'].forEach(l => {
+                document.getElementById('table-' + l).style.display = 'none';
+                document.getElementById('chart-' + l).style.display = 'none';
+            });
+
+            // Khi mở mục -> tự mặc định hiện bảng của mục đó
+            document.getElementById('table-' + label).style.display = 'block';
+        });
+
+        // Khi accordion đóng -> ẩn luôn nội dung bên trong
+        document.addEventListener('hide.bs.collapse', function (e) {
+            let label = e.target.id.replace('collapse', '');
+            document.getElementById('table-' + label).style.display = 'none';
+            document.getElementById('chart-' + label).style.display = 'none';
+        });
+
+
+        function drawChart(label, title, labels, data) {
+            const ctx = document.getElementById('chartCanvas-' + label).getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Doanh thu (VNĐ)',
+                        data: data,
+                        backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: title,
+                            font: {
+                                size: 18
+                            }
+                        },
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toLocaleString() + ' VNĐ';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Vẽ biểu đồ sau khi trang đã load
+        window.onload = function () {
+            drawChart('Tuan', '🗓 Doanh thu theo tuần',
+        @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(doanhThuTuan.Select(d => d.Ngay))),
+        @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(doanhThuTuan.Select(d => d.DoanhThu)))
+            );
+            drawChart('Thang', '📅 Doanh thu theo tháng',
+        @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(doanhThuThang.Select(d => d.Ngay))),
+        @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(doanhThuThang.Select(d => d.DoanhThu)))
+            );
+            drawChart('Nam', '📆 Doanh thu theo năm',
+        @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(doanhThuNam.Select(d => d.Ngay))),
+        @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(doanhThuNam.Select(d => d.DoanhThu)))
+            );
+        };
+    </script>
+}

@@ -1,0 +1,55 @@
+﻿@model IEnumerable<Lab03.Models.UserWithRoleViewModel>
+
+@{
+    ViewData["Title"] = "Quản lý người dùng";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Danh sách người dùng</h2>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Email</th>
+            <th>Họ tên</th>
+            <th>Quyền</th>
+            <th>Thao tác</th>
+
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.User.Email</td>
+                <td>@item.User.Fullname</td>
+                <td>@item.Role</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.User.Id"
+                       class="btn btn-primary btn-sm" title="Chỉnh sửa">
+                        <i class="fa-solid fa-pen"></i>
+                    </a>
+
+                    <a asp-action="ChangePassword" asp-route-id="@item.User.Id"
+                       class="btn btn-success btn-sm" title="Đổi mật khẩu">
+                        <i class="fa-solid fa-key"></i>
+                    </a>
+
+                    <a asp-action="ToggleLock" asp-route-id="@item.User.Id"
+                       class="btn @(item.User.LockoutEnd > DateTime.Now ? "btn-warning" : "btn-outline-warning") btn-sm"
+                       title="@(item.User.LockoutEnd > DateTime.Now ? "Mở khoá" : "Khoá tài khoản")">
+                        @if (item.User.LockoutEnd > DateTime.Now)
+                        {
+                            <i class="fa-solid fa-lock-open"></i>
+                        }
+                        else
+                        {
+                            <i class="fa-solid fa-lock"></i>
+                        }
+                    </a>
+                </td>
+
+            </tr>
+        }
+    </tbody>
+</table>

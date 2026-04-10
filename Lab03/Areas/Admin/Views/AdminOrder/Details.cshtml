@@ -1,0 +1,291 @@
+﻿@model Lab03.Models.AdminOrderDetailViewModel
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng #" + Model.Id;
+}
+
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <nav aria-label="breadcrumb" class="d-none d-md-inline-block">
+                <ol class="breadcrumb breadcrumb-dark">
+                    <li class="breadcrumb-item active" aria-current="page">#@Model.Id</li>
+                </ol>
+            </nav>
+            <h2 class="mb-0">
+                <i class="fas fa-file-invoice me-2"></i>Chi tiết đơn hàng #@Model.Id
+            </h2>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-4">
+            <i class="fas fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row g-4 mb-4">
+        <!-- Thông tin khách hàng -->
+        <div class="col-xl-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0"><i class="fas fa-user-tie me-2"></i>Thông tin khách hàng</h4>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h5 class="text-primary mb-3"><i class="fas fa-user-circle me-2"></i>@Model.CustomerFullName</h5>
+                        <div class="d-flex flex-wrap gap-3">
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-light text-dark me-2"><i class="fas fa-user"></i></span>
+                                <span>@Model.User?.UserName</span>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-light text-dark me-2"><i class="fas fa-phone"></i></span>
+                                <span>@Model.PhoneNumber</span>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-light text-dark me-2"><i class="fas fa-envelope"></i></span>
+                                <span>@Model.Email</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="border-top pt-3">
+                        <h6 class="text-muted mb-3"><i class="fas fa-map-marker-alt me-2"></i>Địa chỉ giao hàng</h6>
+                        <div class="bg-light p-3 rounded">
+                            <p class="mb-0">@Model.ShippingAddress</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thông tin đơn hàng -->
+        <div class="col-xl-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-receipt me-2"></i>Thông tin đơn hàng</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <h6 class="text-muted mb-2">Trạng thái đơn hàng</h6>
+                            <span class="badge fs-6 @(Model.Status == "Đã giao" ? "bg-success" : Model.Status == "Đang giao hàng" ? "bg-primary" : Model.Status == "Chờ xác nhận" ? "bg-warning" : "bg-secondary")">@Model.Status</span>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted mb-2">Phương thức thanh toán</h6>
+                            <div class="d-flex align-items-center">
+                                @if (Model.PaymentMethod == "cod")
+                                {
+                                    <i class="fas fa-money-bill-wave me-2 text-success"></i>
+                                    <span class="fw-bold">COD</span>
+                                }
+                                else if (Model.PaymentMethod == "banking")
+                                {
+                                    <i class="fas fa-university me-2 text-info"></i>
+                                    <span class="fw-bold">Banking</span>
+                                }
+                                else if (Model.PaymentMethod == "momo")
+                                {
+                                    <i class="fas fa-wallet me-2 text-info"></i>
+                                    <span class="fw-bold">MoMo</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6 class="text-muted mb-2">Trạng thái thanh toán</h6>
+                            @if (Model.PaymentStatus == "Paid")
+                            {
+                                <span class="badge bg-success fs-6">
+                                    <i class="fas fa-check-circle"></i> Đã thanh toán
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark fs-6">
+                                    <i class="fas fa-clock"></i> Chưa thanh toán
+                                </span>
+                            }
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted mb-2">Ngày đặt hàng</h6>
+                            <span class="fw-bold">@Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</span>
+                        </div>
+                    </div>
+
+                    @if (Model.Discount != null)
+                    {
+                        <div class="border rounded p-3 mb-3 bg-light">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="text-success mb-0"><i class="fas fa-tag me-2"></i>Mã giảm giá áp dụng</h6>
+                                <span class="badge bg-success">@Model.Discount.Code</span>
+                            </div>
+                            <div class="row small">
+                                <div class="col-md-6">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span class="text-muted">Loại giảm giá:</span>
+                                        <span class="fw-bold">@(Model.Discount.Type == DiscountType.Percentage ? $"{Model.Discount.Value}%" : $"{Model.Discount.Value.ToString("N0")} VNĐ")</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span class="text-muted">Giá trị tối thiểu:</span>
+                                        <span class="fw-bold">@Model.Discount.MinimumOrderValue.ToString("N0") VNĐ</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="d-flex justify-content-between">
+                                        <span class="text-muted">Hiệu lực:</span>
+                                        <span class="fw-bold">@Model.Discount.StartDate:dd/MM/yyyy - @Model.Discount.EndDate:dd/MM/yyyy</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sản phẩm đã đặt -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <h4 class="mb-0"><i class="fas fa-box-open me-2"></i>Sản phẩm đã đặt</h4>
+                <span class="badge bg-white text-primary">@Model.OrderDetails.Count sản phẩm</span>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 50px;" class="text-center">#</th>
+                            <th>Sản phẩm</th>
+                            <th style="width: 80px;" class="text-end">Đơn giá</th>
+                            <th style="width: 120px;" class="text-center">Số lượng</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            int counter = 1;
+                        }
+                        @foreach (var item in Model.OrderDetails)
+                        {
+                            <tr>
+                                <td class="text-center">@(counter++)</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-shrink-0 me-3">
+                                            @if (!string.IsNullOrEmpty(item.Product.ImageUrl))
+                                            {
+                                                <img src="@item.Product.ImageUrl" alt="@item.Product.Name"
+                                                     class="rounded" style="width: 60px; height: 60px; object-fit: cover;">
+                                            }
+                                            else
+                                            {
+                                                <div class="bg-light rounded d-flex align-items-center justify-content-center"
+                                                     style="width: 60px; height: 60px;">
+                                                    <i class="fas fa-image text-muted"></i>
+                                                </div>
+                                            }
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">@item.Product.Name</h6>
+                                            <small class="text-muted">SKU: @item.Product.Id</small>
+                                            @if (item.Discount != null)
+                                            {
+                                                <div class="mt-1">
+                                                    <span class="badge bg-success">@item.Discount.Name</span>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-end">@item.Price.ToString("N0") ₫</td>
+                                <td class="text-center">@item.Quantity</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tổng kết đơn hàng -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <table class="table table-borderless mb-0">
+                <tbody>
+                    <tr>
+                        <td class="text-end">Tổng tiền sản phẩm:</td>
+                        <td class="text-end fw-bold">@Model.TotalBeforeDiscount.ToString("N0") ₫</td>
+                    </tr>
+                    @if (Model.TotalDiscountAmount > 0)
+                    {
+                        <tr>
+                            <td class="text-end text-success">Giảm giá:</td>
+                            <td class="text-end text-success fw-bold">-@Model.TotalDiscountAmount.ToString("N0") ₫</td>
+                        </tr>
+                    }
+
+                    <tr class="border-top">
+                        <td class="text-end">Tổng thanh toán:</td>
+                        <td class="text-end text-success fw-bold fs-5">@Model.FinalTotal.ToString("N0") ₫</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Cập nhật trạng thái -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-light">
+            <h5 class="mb-0"><i class="fas fa-edit me-2"></i>Cập nhật trạng thái đơn hàng</h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="UpdateStatus" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id">
+                <div class="row align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label">Trạng thái đơn hàng</label>
+                        <select name="status" class="form-select">
+                            <option value="Chờ xác nhận" selected="@(Model.Status == "Chờ xác nhận")">Chờ xác nhận</option>
+                            <option value="Đang giao hàng" selected="@(Model.Status == "Đang giao hàng")">Đang giao hàng</option>
+                            <option value="Đã giao" selected="@(Model.Status == "Đã giao")">Đã giao</option>
+                            <option value="Đã hủy" selected="@(Model.Status == "Đã hủy")">Đã hủy</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Trạng thái thanh toán</label>
+                        <select name="paymentStatus" class="form-select">
+                            <option value="Pending" selected="@(Model.PaymentStatus == "Pending")">Chưa thanh toán</option>
+                            <option value="Paid" selected="@(Model.PaymentStatus == "Paid")">Đã thanh toán</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 d-flex align-items-end justify-content-end">
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i>Cập nhật
+                            </button>
+                            <a asp-action="ExportToPdf" asp-route-id="@Model.Id" class="btn btn-success">
+                                <i class="fas fa-file-pdf me-1"></i>In Hóa Đơn
+                            </a>
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>Quay lại
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+}

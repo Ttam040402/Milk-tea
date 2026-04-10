@@ -1,0 +1,17 @@
+﻿
+<h2>Đơn hàng của tôi</h2>
+<table class="table">
+    <tr>
+        <th>Mã đơn</th>
+        <th>Ngày đặt</th>
+        <th>Tổng tiền</th>
+    </tr>
+    @foreach (var order in Model)
+    {
+        <tr>
+            <td>@order.Id</td>
+            <td>@order.OrderDate.ToShortDateString()</td>
+            <td>@order.TotalPrice.ToString("C")</td>
+        </tr>
+    }
+</table>

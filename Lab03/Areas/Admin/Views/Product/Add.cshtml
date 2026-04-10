@@ -1,40 +1,133 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model Lab03.Models.Product
 @{
+    ViewData["Title"] = "Thêm Sản Phẩm Mới";
 }
-@model Lab03.Models.Product
 @using Microsoft.AspNetCore.Mvc.Rendering
-@{
-    ViewData["Title"] = "Add Product";
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0"><i class="fas fa-plus-circle mr-2"></i>Thêm Sản Phẩm Mới</h3>
+                </div>
+
+                <div class="card-body">
+                    <form asp-action="Add" method="post" enctype="multipart/form-data" id="productForm">
+                        <div class="form-group row">
+                            <label asp-for="Name" class="col-md-3 col-form-label">Tên sản phẩm</label>
+                            <div class="col-md-9">
+                                <input asp-for="Name" class="form-control" placeholder="Nhập tên sản phẩm" />
+                                <span asp-validation-for="Name" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label asp-for="Price" class="col-md-3 col-form-label">Giá bán</label>
+                            <div class="col-md-9">
+                                <div class="input-group">
+                                    <input asp-for="Price" class="form-control" placeholder="0" />
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text">VNĐ</span>
+                                    </div>
+                                </div>
+                                <span asp-validation-for="Price" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label asp-for="Description" class="col-md-3 col-form-label">Mô tả</label>
+                            <div class="col-md-9">
+                                <textarea asp-for="Description" class="form-control" rows="3" placeholder="Mô tả chi tiết sản phẩm"></textarea>
+                                <span asp-validation-for="Description" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label asp-for="CategoryId" class="col-md-3 col-form-label">Danh mục</label>
+                            <div class="col-md-9">
+                                <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-control select2">
+                                    <option value="">-- Chọn danh mục --</option>
+                                </select>
+                                <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label">Kích cỡ & Giá</label>
+                            <div class="col-md-9">
+                                <div id="sizesContainer">
+                                    <div class="form-row mb-2">
+                                        <div class="col">
+                                            <input name="ProductSizes[0].Size" class="form-control" placeholder="Size (S, M, L)" />
+                                        </div>
+                                        <div class="col">
+                                            <input name="ProductSizes[0].Price" class="form-control" placeholder="Giá" type="number" min="0" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-outline-primary btn-sm mt-2" onclick="addSize()">+ Thêm size</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label">Hình ảnh</label>
+                            <div class="col-md-9">
+                                <div class="custom-file">
+                                    <input type="file" name="imageUrl" class="custom-file-input" id="customFile">
+                                    <label class="custom-file-label" for="customFile">Chọn hình ảnh...</label>
+                                </div>
+                                <small class="form-text text-muted">Chỉ chấp nhận file ảnh (JPG, PNG) với kích thước dưới 5MB</small>
+                                <div class="mt-2" id="imagePreview"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <div class="col-md-9 offset-md-3">
+                                <button type="submit" class="btn btn-primary px-4">
+                                    <i class="fas fa-save mr-2"></i>Lưu sản phẩm
+                                </button>
+                                <a asp-action="Index" class="btn btn-outline-secondary ml-2">
+                                    <i class="fas fa-arrow-left mr-2"></i>Quay lại
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(".custom-file-input").on("change", function () {
+            var fileName = $(this).val().split("\\").pop();
+            $(this).siblings(".custom-file-label").addClass("selected").html(fileName);
+
+            if (this.files && this.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    $('#imagePreview').html('<img src="' + e.target.result + '" class="img-thumbnail mt-2" style="max-height: 200px;">');
+                }
+                reader.readAsDataURL(this.files[0]);
+            }
+        });
+
+        let index = 1;
+        function addSize() {
+            const container = document.getElementById("sizesContainer");
+            const html = `
+                <div class="form-row mb-2">
+                    <div class="col">
+                        <input name="ProductSizes[${index}].Size" class="form-control" placeholder="Size (S, M, L)" />
+                    </div>
+                    <div class="col">
+                        <input name="ProductSizes[${index}].Price" class="form-control" placeholder="Giá" type="number" min="0" />
+                    </div>
+                </div>`;
+            container.insertAdjacentHTML('beforeend', html);
+            index++;
+        }
+    </script>
 }
-<h2>Add Product</h2>
-<form asp-action="Add" method="post" enctype="multipart/form-data">
-    <div class="form-group">
-        <label asp-for="Name"></label>
-        <input asp-for="Name" class="form-control" />
-        <span asp-validation-for="Name" class="text-danger"></span>
-    </div>
-    <div class="form-group">
-        <label asp-for="Price"></label>
-        <input asp-for="Price" class="form-control" />
-        <span asp-validation-for="Price" class="text-danger"></span>
-    </div>
-    <div class="form-group">
-        <label asp-for="Description"></label>
-        <textarea asp-for="Description" class="form-control"></textarea>
-
-        <span asp-validation-for="Description" class="text- danger"></span>
-
-    </div>
-    <div class="form-group">
-        <label asp-for="CategoryId">Category</label>
-        <select asp-for="CategoryId" asp-items="ViewBag.Categories"
-                class="form-control"></select>
-    </div>
-    <div class="form-group">
-        <label asp-for="ImageUrl">Product Image</label>
-        <input type="file" asp-for="ImageUrl" class="form-control" />
-    </div>
-    <button type="submit" class="btn btn-primary">Add</button>
-</form>

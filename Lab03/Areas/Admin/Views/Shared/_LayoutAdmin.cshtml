@@ -1,0 +1,546 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TeaDelight - Admin</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+    <style>
+        :root {
+            --primary-color: #1a8754;
+            --secondary-color: #f8f9fa;
+            --accent-color: #fd7e14;
+            --sidebar-width: 280px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            background-color: #f5f5f5;
+        }
+
+        .brand {
+            font-weight: 700;
+            color: var(--primary-color) !important;
+        }
+
+        .main-header {
+            background-color: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            height: 70px;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 70px;
+            left: 0;
+            width: var(--sidebar-width);
+            height: calc(100vh - 70px);
+            background-color: white;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.05);
+            overflow-y: auto;
+            z-index: 900;
+            padding-top: 15px;
+            transition: all 0.3s;
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            margin-top: 90px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+        .nav-item {
+            margin-bottom: 5px;
+        }
+
+        .nav-link {
+            color: #333;
+            padding: 10px 15px;
+            border-radius: 5px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+        }
+
+            .nav-link:hover, .nav-link.active {
+                background-color: rgba(26, 135, 84, 0.1);
+                color: var(--primary-color);
+            }
+
+            .nav-link i, .nav-link svg {
+                margin-right: 10px;
+                width: 20px;
+                text-align: center;
+            }
+
+        .submenu {
+            padding-left: 25px;
+            margin-top: 5px;
+        }
+
+            .submenu .nav-link {
+                padding: 8px 15px;
+                font-size: 14px;
+            }
+
+        .submenu-toggle {
+            cursor: pointer;
+        }
+
+            .submenu-toggle::after {
+                content: "\f107";
+                font-family: "Font Awesome 6 Free";
+                font-weight: 900;
+                margin-left: auto;
+                transition: transform 0.2s;
+            }
+
+            .submenu-toggle.collapsed::after {
+                transform: rotate(-90deg);
+            }
+
+        .btn-danger {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+            .btn-danger:hover {
+                background-color: #156b42;
+                border-color: #156b42;
+            }
+
+        @@media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+                .sidebar.show {
+                    transform: translateX(0);
+                }
+
+            .main-content {
+                margin-left: 0;
+            }
+        }
+
+        .menu-toggle {
+            display: none;
+        }
+
+        @@media (max-width: 992px) {
+            .menu-toggle {
+                display: block;
+            }
+        }
+
+        /* Notification styles */
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #dc3545;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .notification-dropdown {
+            width: 350px;
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 0;
+        }
+
+        .notification-header {
+            padding: 10px 15px;
+            border-bottom: 1px solid #dee2e6;
+            background-color: #f8f9fa;
+        }
+
+        .notification-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .notification-item {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.2s;
+            cursor: pointer;
+        }
+
+            .notification-item:hover {
+                background-color: #f8f9fa;
+            }
+
+            .notification-item.unread {
+                background-color: #f0f8ff;
+                font-weight: 500;
+            }
+
+            .notification-item.expiring {
+                border-left: 4px solid #dc3545;
+            }
+
+            .notification-item.new-contact {
+                border-left: 4px solid #17a2b8;
+            }
+
+            .notification-item.new-order {
+                border-left: 4px solid #28a745;
+            }
+
+        .notification-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .notification-message {
+            font-size: 14px;
+            color: #495057;
+        }
+
+        .notification-time {
+            font-size: 12px;
+            color: #6c757d;
+            text-align: right;
+        }
+
+        .mark-all-read {
+            cursor: pointer;
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+            .mark-all-read:hover {
+                color: #0d6efd;
+                text-decoration: underline;
+            }
+
+        .no-notifications {
+            padding: 15px;
+            text-align: center;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="main-header d-flex justify-content-between align-items-center px-4">
+        <div class="d-flex align-items-center">
+            <button class="btn menu-toggle me-3" type="button" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <a href="/Admin/Admin/Index" class="brand text-decoration-none">
+                <h2 class="m-0">TeaDelight</h2>
+            </a>
+        </div>
+        <div class="d-flex gap-3 align-items-center">
+            <!-- Notification Dropdown -->
+            <div class="dropdown me-3">
+                <button class="btn btn-light position-relative" type="button" id="notificationDropdown"
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge" id="notificationCount">0</span>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end notification-dropdown"
+                     aria-labelledby="notificationDropdown">
+                    <div class="notification-header d-flex justify-content-between align-items-center">
+                        <h6 class="m-0">Thông báo</h6>
+                        <span class="mark-all-read" id="markAllRead">Đánh dấu đã đọc</span>
+                    </div>
+                    <ul class="notification-list" id="notificationList">
+                        <li class="px-3 py-2 text-center no-notifications">Đang tải thông báo...</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- User Dropdown -->
+            <div class="dropdown">
+                <button class="btn btn-light dropdown-toggle" type="button" id="userDropdown"
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-user-circle me-2"></i>
+                    Admin
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                    <li>
+                        <form asp-area="Identity" asp-page="/Account/Logout" method="post">
+                            <button type="submit" class="dropdown-item">
+                                <i class="fas fa-sign-out-alt me-2"></i>Đăng xuất
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link d-flex justify-content-between submenu-toggle"
+                   data-bs-toggle="collapse" href="#khoMenu" role="button">
+                    <span><i class="fas fa-warehouse"></i> Kho</span>
+                </a>
+                <div class="collapse submenu" id="khoMenu">
+                    <ul class="nav flex-column">
+                        <li>
+                            <a asp-area="Admin" asp-controller="Expiration" asp-action="Index" class="nav-link">
+                                <i class="fas fa-calendar-alt"></i> Hạn Sử Dụng
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-area="Admin" asp-controller="Equipment" asp-action="Index" class="nav-link">
+                                <i class="fas fa-tools"></i> Dụng cụ - Vật Tư
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-area="Admin" asp-controller="Supplier" asp-action="Supplier" class="nav-link">
+                                <i class="fas fa-truck"></i> Nhà Cung Cấp
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/Admin/Product">
+                    <i class="fas fa-coffee"></i> Quản lý thực đơn
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" asp-area="Admin" asp-controller="AdminContact" asp-action="Index">
+                    <i class="fas fa-comment"></i> Phản hồi khách hàng
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/Admin/AdminDiscount/Index">
+                    <i class="fas fa-gift"></i> Khuyến mãi
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/Admin/Admin/Revenue">
+                    <i class="fas fa-chart-line"></i> Doanh Thu
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/Admin/AdminOrder/Index">
+                    <i class="fas fa-shopping-cart"></i> Quản lý Đơn hàng
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/Admin/AdminCustomerPoint/Index">
+                    <i class="fas fa-coins"></i> Quản lý điểm tích lũy
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/Admin/UserManagement/Index">
+                    <i class="fas fa-users-cog"></i> Quản lý tài khoản
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        @RenderBody()
+    </main>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Toggle sidebar on mobile
+            $('#sidebarToggle').click(function() {
+                $('#sidebar').toggleClass('show');
+            });
+
+            // Auto-collapse sidebar on small screens
+            function checkWidth() {
+                if ($(window).width() < 992) {
+                    $('#sidebar').removeClass('show');
+                }
+            }
+
+            // Handle active menu items
+            const currentPath = window.location.pathname;
+            $('.nav-link').each(function() {
+                const href = $(this).attr('href');
+                if (href && currentPath.includes(href) && href !== '/') {
+                    $(this).addClass('active');
+                    // Open parent submenu if needed
+                    $(this).parents('.collapse').addClass('show');
+                    $(this).parents('.collapse').prev('.submenu-toggle').removeClass('collapsed');
+                }
+            });
+
+            // Handle submenu toggle icon rotation
+            $('.submenu-toggle').on('click', function() {
+                $(this).toggleClass('collapsed');
+            });
+
+            // Check width on page load and resize
+            checkWidth();
+            $(window).resize(checkWidth);
+
+            // Notification system
+            loadNotifications();
+            setInterval(loadNotifications, 30000);
+
+            $('#markAllRead').click(function(e) {
+                e.stopPropagation();
+                markAllNotificationsAsRead();
+            });
+
+            // Play sound when new notification arrives
+            let lastNotificationCount = 0;
+            const notificationSound = new Audio('/sounds/notification.mp3');
+        });
+
+        function loadNotifications() {
+            $.ajax({
+                url: '/Admin/Notification/GetNotifications',
+                type: 'GET',
+                success: function(data) {
+                    console.log(data);
+                    updateNotificationUI(data);
+
+                    // Play sound if new notifications arrived
+                    if (data.unreadCount > lastNotificationCount) {
+                        notificationSound.play().catch(e => console.log('Cannot play sound:', e));
+                    }
+                    lastNotificationCount = data.unreadCount;
+                },
+                error: function() {
+                    console.log('Lỗi khi tải thông báo');
+                }
+            });
+        }
+
+        function updateNotificationUI(data) {
+            // Update badge count
+            const $badge = $('#notificationCount');
+            $badge.text(data.unreadCount > 0 ? data.unreadCount : '');
+            $badge.toggleClass('d-none', data.unreadCount <= 0);
+
+            // Update notifications list
+            const $list = $('#notificationList');
+
+            if (data.notifications.length === 0) {
+                $list.html('<li class="no-notifications">Không có thông báo</li>');
+                return;
+            }
+
+            let html = '';
+            data.notifications.forEach(notification => {
+                const timeAgo = getTimeAgo(notification.createdAt);
+                const unreadClass = notification.isRead ? '' : 'unread';
+                const typeClass = getNotificationTypeClass(notification.type);
+
+                html += `
+                    <li class="notification-item ${unreadClass} ${typeClass}"
+                        data-id="${notification.id}"
+                        data-type="${notification.type}"
+                        data-related-id="${notification.relatedId}">
+                        <div class="d-flex justify-content-between">
+                            <strong class="notification-title">${notification.title}</strong>
+                            <span class="notification-time">${timeAgo}</span>
+                        </div>
+                        <div class="notification-message">${notification.message}</div>
+                    </li>
+                `;
+            });
+
+            $list.html(html);
+
+            // Add click handler for notification items
+            $('.notification-item').click(function() {
+                const id = $(this).data('id');
+                const type = $(this).data('type');
+                const relatedId = $(this).data('related-id');
+
+                markNotificationAsRead(id);
+
+                // Redirect based on notification type
+                switch(type) {
+                    case 'ExpiringProduct':
+                        window.location.href = '/Admin/Expiration';
+                        break;
+                    case 'NewContact':
+                        window.location.href = '/Admin/AdminContact';
+                        break;
+                    case 'NewOrder':
+                        window.location.href = `/Admin/AdminOrder`;
+
+                        break;
+                    default:
+                        break;
+                }
+            });
+        }
+
+        function getNotificationTypeClass(type) {
+            switch(type) {
+                case 'ExpiringProduct': return 'expiring';
+                case 'NewContact': return 'new-contact';
+                case 'NewOrder': return 'new-order';
+                default: return '';
+            }
+        }
+
+        function getTimeAgo(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffInSeconds = Math.floor((now - date) / 1000);
+
+            if (diffInSeconds < 60) return 'Vừa xong';
+            if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)} phút trước`;
+            if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)} giờ trước`;
+            return `${Math.floor(diffInSeconds / 86400)} ngày trước`;
+        }
+
+        function markNotificationAsRead(id) {
+            $.ajax({
+                url: '/Admin/Notification/MarkAsRead/' + id,
+                type: 'POST',
+                success: function() {
+                    loadNotifications();
+                }
+            });
+        }
+
+        function markAllNotificationsAsRead() {
+            $.ajax({
+                url: '/Admin/Notification/MarkAllAsRead',
+                type: 'POST',
+                success: function() {
+                    loadNotifications();
+                }
+            });
+        }
+    </script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

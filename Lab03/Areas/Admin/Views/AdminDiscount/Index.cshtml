@@ -1,0 +1,102 @@
+﻿@model IEnumerable<Lab03.Models.Discount>
+@{
+    ViewData["Title"] = "Quản lý ưu đãi";
+    Layout = "/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+<div class="container">
+    <h2>Quản lý ưu đãi</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <p>
+        <a asp-action="Create" class="btn btn-primary">Thêm ưu đãi mới</a>
+    </p>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Mã</th>
+                <th>Tên</th>
+                <th>Loại</th>
+                <th>Giá trị</th>
+                <th>Thời gian hiệu lực</th>
+                <th>Trạng thái</th>
+                <th>Hiển thị</th>
+                <th>Đã sử dụng</th>
+                <th>Tác vụ</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr class="@(item.IsHidden ? "table-secondary" : "")">
+                    <td>@item.Code</td>
+                    <td>@item.Name</td>
+                    <td>
+                        @if (item.Type == Lab03.Models.DiscountType.Percentage)
+                        {
+                            <span>Phần trăm</span>
+                        }
+                        else
+                        {
+                            <span>Số tiền cố định</span>
+                        }
+                    </td>
+                    <td>
+                        @if (item.Type == Lab03.Models.DiscountType.Percentage)
+                        {
+                            <span>@item.Value%</span>
+                        }
+                        else
+                        {
+                            <span>@String.Format("{0:N0} VNĐ", item.Value)</span>
+                        }
+                    </td>
+                    <td>@item.StartDate.ToString("dd/MM/yyyy") - @item.EndDate.ToString("dd/MM/yyyy")</td>
+                    <td>
+                        @if (item.IsActive)
+                        {
+                            <span class="badge bg-success">Hoạt động</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Tạm ngưng</span>
+                        }
+                    </td>
+                    <td>
+                        @if (item.IsHidden)
+                        {
+                            <span class="badge bg-secondary">Đã ẩn</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-info">Hiển thị</span>
+                        }
+                    </td>
+                    <td>@item.UsageCount / @(item.UsageLimit > 0 ? item.UsageLimit.ToString() : "∞")</td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning" title="Sửa">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a asp-action="ToggleHidden" asp-route-id="@item.Id" class="btn btn-sm @(item.IsHidden ? "btn-success" : "btn-secondary")" title="Ẩn/Hiện">
+                                <i class="bi @(item.IsHidden ? "bi-eye" : "bi-eye-slash")"></i>
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger" title="Xóa">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </div>
+                    </td>
+
+
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,547 @@
+﻿@model Lab03.Models.Order
+@{
+    ViewData["Title"] = "Thanh toán đơn hàng";
+    var cart = ViewBag.Cart as Lab03.Models.ShoppingCart;
+    var user = ViewBag.CurrentUser as Lab03.Models.ApplicationUser;
+    var savedAddresses = ViewBag.SavedAddresses as List<Lab03.Models.ShippingAddress>;
+    var availableDiscounts = ViewBag.AvailableDiscounts as List<Lab03.Models.Discount>;
+}
+
+<div class="container py-5" style="max-width: 1250px;">
+    <h2 class="mb-4 text-success fw-bold text-center">🧾 Thanh toán đơn hàng</h2>
+
+    @if (cart == null || !cart.Items.Any())
+    {
+        <div class="alert alert-warning text-center fs-5 py-3 shadow-sm rounded-3">
+            Giỏ hàng của bạn đang trống.
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            <!-- GIỎ HÀNG -->
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm rounded-4 mb-4">
+                    <div class="card-header bg-light d-flex align-items-center">
+                        <a href="javascript:history.back()" class="btn btn-outline-secondary btn-sm me-3 rounded-3 px-3 py-1 shadow-sm">
+                            ⬅ Quay lại
+                        </a>
+                        <h5 class="mb-0 fw-bold">🛒 Giỏ hàng của bạn</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Sản phẩm</th>
+                                        <th class="text-end">Giá</th>
+                                        <th class="text-center">SL</th>
+                                        <th class="text-end">Thành tiền</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in cart.Items)
+                                    {
+                                        <tr>
+                                            <td class="fw-semibold">@item.Name</td>
+                                            <td class="text-end">@item.Price.ToString("N0") VNĐ</td>
+                                            <td class="text-center">@item.Quantity</td>
+                                            <td class="text-end">@((item.Price * item.Quantity).ToString("N0")) VNĐ</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="4">
+                                            <div class="d-flex justify-content-end p-3">
+                                                <input type="text" id="discountCode" class="form-control w-50 me-2" placeholder="Nhập mã giảm giá" />
+                                                <button type="button" id="applyDiscountBtn" class="btn btn-outline-primary">
+                                                    Áp dụng
+                                                </button>
+                                            </div>
+                                            <div id="discountMessage" class="text-danger small text-end pe-3 pb-2"></div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="3" class="fw-semibold">Tổng tiền:</td>
+                                        <td class="text-end fw-semibold" id="totalBeforeDiscount">
+                                            @cart.Items.Sum(i => i.Price * i.Quantity).ToString("N0") VNĐ
+                                        </td>
+                                    </tr>
+                                    <tr id="discountRow" style="display:none;">
+                                        <td colspan="3" class="fw-semibold">Giảm giá:</td>
+                                        <td class="text-end text-success" id="discountAmount">-0 VNĐ</td>
+                                    </tr>
+                                    <tr class="fw-bold fs-5 text-danger">
+                                        <td colspan="3">Thành tiền:</td>
+                                        <td class="text-end" id="finalTotal">
+                                            @cart.Items.Sum(i => i.Price * i.Quantity).ToString("N0") VNĐ
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- MÃ GIẢM GIÁ KHẢ DỤNG -->
+                @if (availableDiscounts != null && availableDiscounts.Any())
+                {
+                    <div class="card border-0 shadow-sm rounded-4">
+                        <div class="card-header bg-warning bg-opacity-10 py-3 border-0 rounded-top-4">
+                            <h5 class="mb-0 fw-bold text-warning">🎁 Mã giảm giá khả dụng</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="p-3" style="max-height: 400px; overflow-y: auto;">
+                                <div class="row g-3">
+                                    @foreach (var discount in availableDiscounts)
+                                    {
+                                        <div class="col-12">
+                                            <div class="border rounded-3 p-3 bg-light position-relative">
+                                                <div class="d-flex justify-content-between align-items-start">
+                                                    <div class="flex-grow-1">
+                                                        <h6 class="fw-bold text-primary mb-1">@discount.Code</h6>
+                                                        <p class="mb-1 small text-muted">
+                                                            @if (discount.Type == Lab03.Models.DiscountType.Percentage)
+                                                            {
+                                                                <span>Giảm @discount.Value% </span>
+                                                                if (discount.MaximumDiscountAmount > 0)
+                                                                {
+                                                                    <span>(tối đa @discount.MaximumDiscountAmount.ToString("N0") VNĐ)</span>
+                                                                }
+                                                            }
+                                                            else
+                                                            {
+                                                                <span>Giảm @discount.Value.ToString("N0") VNĐ</span>
+                                                            }
+                                                        </p>
+                                                        @if (discount.MinimumOrderValue > 0)
+                                                        {
+                                                            <p class="mb-0 small text-secondary">
+                                                                Đơn tối thiểu: @discount.MinimumOrderValue.ToString("N0") VNĐ
+                                                            </p>
+                                                        }
+                                                        <p class="mb-0 small text-danger">
+                                                            HSD: @discount.EndDate.ToString("dd/MM/yyyy")
+                                                        </p>
+                                                    </div>
+                                                    <button type="button" class="btn btn-sm btn-outline-primary copy-discount-btn"
+                                                            data-code="@discount.Code"
+                                                            title="Sao chép mã">
+                                                        📋 Sao chép
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- THÔNG TIN GIAO HÀNG -->
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm rounded-4">
+                    <div class="card-header bg-white py-3 border-0 rounded-top-4">
+                        <h5 class="mb-0 fw-bold">📦 Thông tin giao hàng</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="checkoutForm">
+                            <input type="hidden" id="hiddenDiscountCode" name="discountCode" />
+                            <input type="hidden" id="finalTotalValue" value="@cart.Items.Sum(i => i.Price * i.Quantity)" />
+                            <input type="hidden" id="selectedAddressId" name="shippingAddressId" />
+
+                            <div class="mb-3">
+                                <label asp-for="CustomerFullName" class="form-label fw-semibold">Họ và tên *</label>
+                                <input asp-for="CustomerFullName" class="form-control rounded-3"
+                                       value="@user?.Fullname" required />
+                                <span asp-validation-for="CustomerFullName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="PhoneNumber" class="form-label fw-semibold">Số điện thoại *</label>
+                                    <input asp-for="PhoneNumber" class="form-control rounded-3"
+                                           value="@user?.PhoneNumber" required />
+                                    <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="Email" class="form-label fw-semibold">Email *</label>
+                                    <input asp-for="Email" class="form-control rounded-3"
+                                           value="@user?.Email" required />
+                                    <span asp-validation-for="Email" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <!-- ĐỊA CHỈ ĐÃ LƯU -->
+                            @if (savedAddresses != null && savedAddresses.Any())
+                            {
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Chọn địa chỉ đã lưu</label>
+                                    <div class="list-group">
+                                        @foreach (var address in savedAddresses)
+                                        {
+                                            <label class="list-group-item list-group-item-action">
+                                                <input type="radio" name="savedAddress" value="@address.Id"
+                                                       class="saved-address-radio me-2"
+                                                       data-fullname="@address.ReceiverName"
+                                                       data-phone="@address.ReceiverPhone"
+                                                       data-address="@address.FullAddress"
+                                                       @(address.IsDefault ? "checked" : "")>
+                                                <div class="d-inline-block">
+                                                    <strong>@address.ReceiverName</strong> - @address.ReceiverPhone
+                                                    <br>
+                                                    <small class="text-muted">@address.FullAddress</small>
+                                                    @if (address.IsDefault)
+                                                    {
+                                                        <span class="badge bg-primary ms-2">Mặc định</span>
+                                                    }
+                                                </div>
+                                            </label>
+                                        }
+                                    </div>
+                                </div>
+                            }
+
+                            <!-- HOẶC NHẬP ĐỊA CHỈ MỚI -->
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <label asp-for="ShippingAddress" class="form-label fw-semibold mb-0">
+                                        Địa chỉ giao hàng *
+                                    </label>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="saveNewAddress">
+                                        <label class="form-check-label small" for="saveNewAddress">
+                                            Lưu địa chỉ này
+                                        </label>
+                                    </div>
+                                </div>
+                                <textarea asp-for="ShippingAddress" id="shippingAddressInput" rows="2"
+                                          class="form-control rounded-3"
+                                          placeholder="Nhập địa chỉ giao hàng mới"
+                                          required></textarea>
+                                <span asp-validation-for="ShippingAddress" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="PaymentMethod" class="form-label fw-semibold">Phương thức thanh toán *</label>
+                                <select asp-for="PaymentMethod" id="paymentMethodSelect" class="form-select rounded-3" required>
+                                    <option value="">-- Chọn phương thức --</option>
+                                    <option value="cod">Thanh toán khi nhận hàng (COD)</option>
+                                    <option value="banking">Chuyển khoản ngân hàng</option>
+                                    <option value="momo">Ví MoMo</option>
+                                </select>
+                                <span asp-validation-for="PaymentMethod" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Notes" class="form-label fw-semibold">Ghi chú</label>
+                                <textarea asp-for="Notes" class="form-control rounded-3" rows="2"></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-success w-100 py-3 fw-bold rounded-3 fs-5">
+                                ✔ Xác nhận đơn hàng
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- MODAL QR CODE THANH TOÁN (GIỮ NGUYÊN) -->
+<div class="modal fade" id="qrPaymentModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 shadow-lg">
+            <div class="modal-header border-0 bg-gradient" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <h5 class="modal-title fw-bold text-white">
+                    <span id="paymentTypeIcon">💳</span>
+                    <span id="paymentTypeText">Thanh toán</span>
+                </h5>
+            </div>
+            <div class="modal-body text-center p-4">
+                <div id="qrCodeContainer" class="mb-4">
+                    <img id="qrCodeImage" src="" alt="QR Code" class="img-fluid rounded-3 shadow" style="max-width: 300px; border: 3px solid #667eea;">
+                </div>
+                <div class="alert alert-info bg-light border-0 shadow-sm">
+                    <p class="mb-2 fw-semibold text-dark">Số tiền cần thanh toán:</p>
+                    <h3 class="text-danger mb-0 fw-bold" id="paymentAmount">0 VNĐ</h3>
+                </div>
+                <div class="alert alert-warning bg-warning bg-opacity-10 border-warning">
+                    <small class="text-dark">
+                        <strong>⚠️ Lưu ý:</strong> Vui lòng chuyển khoản với nội dung <strong id="transferNote"></strong>
+                    </small>
+                </div>
+                <div class="mt-3" id="loadingIndicator">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Đang chờ...</span>
+                    </div>
+                    <p class="mt-2 text-muted fw-semibold">Đang chờ xác nhận thanh toán...</p>
+                    <small class="text-muted">Hệ thống sẽ tự động cập nhật khi nhận được thanh toán</small>
+                </div>
+            </div>
+            <div class="modal-footer border-0 justify-content-center">
+                <button type="button" class="btn btn-success px-4 me-2" onclick="confirmManualPayment()">
+                    <i class="bi bi-check-circle"></i> Đã chuyển khoản
+                </button>
+                <button type="button" class="btn btn-secondary px-4" onclick="cancelPayment()">
+                    <i class="bi bi-x-circle"></i> Hủy thanh toán
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        let paymentCheckInterval;
+        let currentSessionKey;
+
+        $(document).ready(function () {
+            // Sao chép mã giảm giá
+            $(".copy-discount-btn").click(function() {
+                var code = $(this).data("code");
+                $("#discountCode").val(code);
+
+                // Copy vào clipboard
+                navigator.clipboard.writeText(code).then(function() {
+                    var btn = $(this);
+                    var originalText = btn.html();
+                    btn.html("✅ Đã sao chép!");
+                    setTimeout(function() {
+                        btn.html(originalText);
+                    }, 2000);
+                }.bind(this));
+
+                // Scroll đến ô nhập mã
+                $('html, body').animate({
+                    scrollTop: $("#discountCode").offset().top - 100
+                }, 500);
+            });
+
+            // Chọn địa chỉ đã lưu
+            $(".saved-address-radio").change(function() {
+                if ($(this).is(":checked")) {
+                    var fullname = $(this).data("fullname");
+                    var phone = $(this).data("phone");
+                    var address = $(this).data("address");
+
+                    $("input[name='CustomerFullName']").val(fullname);
+                    $("input[name='PhoneNumber']").val(phone);
+                    $("#shippingAddressInput").val(address);
+                    $("#selectedAddressId").val($(this).val());
+                }
+            });
+
+            // Khi người dùng thay đổi địa chỉ thủ công
+            $("#shippingAddressInput").on("input", function() {
+                $(".saved-address-radio").prop("checked", false);
+                $("#selectedAddressId").val("");
+            });
+
+            // Áp dụng mã giảm giá
+            $("#applyDiscountBtn").click(function () {
+                const code = $("#discountCode").val();
+                if (!code) {
+                    $("#discountMessage").text("Vui lòng nhập mã giảm giá.");
+                    return;
+                }
+
+                $.get("/Discount/CheckDiscount?code=" + encodeURIComponent(code), function (res) {
+                    if (res.success) {
+                        $("#discountMessage").removeClass("text-danger").addClass("text-success").text("✅ Mã hợp lệ!");
+                        const totalBeforeDiscount = @cart.Items.Sum(i => i.Price * i.Quantity);
+                        let discountAmount = res.discount.type === "Percentage"
+                            ? totalBeforeDiscount * (res.discount.value / 100)
+                            : res.discount.value;
+                        if (res.discount.maxDiscount > 0 && discountAmount > res.discount.maxDiscount)
+                            discountAmount = res.discount.maxDiscount;
+                        $("#discountRow").show();
+                        $("#discountAmount").text("-" + discountAmount.toLocaleString() + " VNĐ");
+                        const finalAmount = totalBeforeDiscount - discountAmount;
+                        $("#finalTotal").text(finalAmount.toLocaleString() + " VNĐ");
+                        $("#finalTotalValue").val(finalAmount);
+                        $("#hiddenDiscountCode").val(code);
+                    } else {
+                        $("#discountMessage").removeClass("text-success").addClass("text-danger").text("❌ " + res.message);
+                        $("#hiddenDiscountCode").val("");
+                    }
+                });
+            });
+
+            // Submit form checkout
+            $("#checkoutForm").submit(function (e) {
+                e.preventDefault();
+                const paymentMethod = $("#paymentMethodSelect").val();
+                if (!paymentMethod) {
+                    alert("Vui lòng chọn phương thức thanh toán!");
+                    return;
+                }
+
+                const formData = {
+                    CustomerFullName: $("input[name='CustomerFullName']").val(),
+                    PhoneNumber: $("input[name='PhoneNumber']").val(),
+                    Email: $("input[name='Email']").val(),
+                    ShippingAddress: $("#shippingAddressInput").val(),
+                    PaymentMethod: paymentMethod,
+                    Notes: $("textarea[name='Notes']").val(),
+                    DiscountCode: $("#hiddenDiscountCode").val(),
+                    SaveNewAddress: $("#saveNewAddress").is(":checked"),
+                    ShippingAddressId: $("#selectedAddressId").val()
+                };
+
+                if (paymentMethod === "banking" || paymentMethod === "momo") {
+                    processOnlinePayment(formData);
+                } else {
+                    processCODPayment(formData);
+                }
+            });
+        });
+
+        function showQRPaymentModal(paymentMethod, qrCodeUrl, amount, sessionKey) {
+            if (paymentMethod === "banking") {
+                $("#paymentTypeIcon").text("🏦");
+                $("#paymentTypeText").text("Chuyển khoản ngân hàng");
+            } else if (paymentMethod === "momo") {
+                $("#paymentTypeIcon").text("💰");
+                $("#paymentTypeText").text("Thanh toán MoMo");
+            }
+
+            $("#qrCodeImage").attr("src", qrCodeUrl);
+            $("#paymentAmount").text(amount.toLocaleString('vi-VN') + " VNĐ");
+            var displayCode = sessionKey.replace("PendingOrder_", "");
+            $("#transferNote").text(displayCode);
+
+            $("#loadingIndicator").html(`
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Đang chờ...</span>
+                </div>
+                <p class="mt-2 text-muted fw-semibold">Đang chờ xác nhận thanh toán...</p>
+                <small class="text-muted">Hệ thống sẽ tự động cập nhật khi nhận được thanh toán</small>
+            `);
+
+            $('#qrPaymentModal').modal('show');
+        }
+
+        function processOnlinePayment(formData) {
+            $.ajax({
+                url: '/ShoppingCart/CreatePendingOrder',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(formData),
+                success: function (response) {
+                    if (response.success) {
+                        currentSessionKey = response.sessionKey;
+                        showQRPaymentModal(formData.PaymentMethod, response.qrCodeUrl, response.amount, response.sessionKey);
+                        startPaymentCheck(response.sessionKey);
+                    } else {
+                        alert("❌ Lỗi: " + response.message);
+                    }
+                },
+                error: function (xhr) {
+                    console.error("❌ AJAX Error:", xhr.responseText);
+                    alert("❌ Lỗi khi tạo đơn");
+                }
+            });
+        }
+
+        function processCODPayment(formData) {
+            var $form = $('<form>', { 'method': 'POST', 'action': '/ShoppingCart/Checkout' });
+            $form.append($('input[name="__RequestVerificationToken"]').clone());
+            $.each(formData, function(key, value) {
+                $form.append($('<input>', { 'type': 'hidden', 'name': key, 'value': value || '' }));
+            });
+            $('body').append($form);
+            $form.submit();
+        }
+
+        function startPaymentCheck(sessionKey) {
+            let checkCount = 0;
+            const maxChecks = 200;
+
+            paymentCheckInterval = setInterval(function () {
+                checkCount++;
+                $.get('/ShoppingCart/CheckPaymentStatus?sessionKey=' + encodeURIComponent(sessionKey), function (response) {
+                    if (response.isPaid) {
+                        clearInterval(paymentCheckInterval);
+                        $("#loadingIndicator").html(`
+                            <div class="alert alert-success">
+                                <h4>✅ Thanh toán thành công!</h4>
+                                <p>Đang chuyển trang...</p>
+                            </div>
+                        `);
+                        setTimeout(function() {
+                            $('#qrPaymentModal').modal('hide');
+                            window.location.href = '/ShoppingCart/OrderCompleted?orderId=' + response.orderId;
+                        }, 1500);
+                    }
+                });
+
+                if (checkCount >= maxChecks) {
+                    clearInterval(paymentCheckInterval);
+                    $("#loadingIndicator").html(`<div class="alert alert-danger"><p>⏱️ Hết thời gian chờ</p></div>`);
+                }
+            }, 3000);
+        }
+
+        function confirmManualPayment() {
+            if (!confirm("Bạn xác nhận đã chuyển khoản đúng nội dung và số tiền?")) return;
+
+            clearInterval(paymentCheckInterval);
+            $("#loadingIndicator").html(`
+                <div class="spinner-border text-success" role="status">
+                    <span class="visually-hidden">Đang xử lý...</span>
+                </div>
+                <p class="mt-2 text-success fw-semibold">Đang xác nhận đơn hàng...</p>
+            `);
+
+            $.ajax({
+                url: '/ShoppingCart/ConfirmManualPayment',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ sessionKey: currentSessionKey }),
+                success: function (response) {
+                    if (response.success) {
+                        $("#loadingIndicator").html(`
+                            <div class="alert alert-success">
+                                <h4>✅ Đơn hàng đã được tạo!</h4>
+                                <p>Đang chuyển trang...</p>
+                            </div>
+                        `);
+                        setTimeout(function() {
+                            $('#qrPaymentModal').modal('hide');
+                            window.location.href = '/ShoppingCart/OrderCompleted?orderId=' + response.orderId;
+                        }, 1500);
+                    } else {
+                        alert("❌ Lỗi: " + response.message);
+                    }
+                }
+            });
+        }
+
+        function cancelPayment() {
+            if (!confirm("Bạn có chắc muốn hủy?")) return;
+            clearInterval(paymentCheckInterval);
+
+            if (currentSessionKey) {
+                $.ajax({
+                    url: '/ShoppingCart/CancelOrder',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ sessionKey: currentSessionKey }),
+                    success: function () {
+                        $('#qrPaymentModal').modal('hide');
+                        alert("Đã hủy!");
+                        window.location.href = '/ShoppingCart';
+                    }
+                });
+            }
+        }
+    </script>
+}

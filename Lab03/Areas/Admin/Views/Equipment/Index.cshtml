@@ -1,0 +1,72 @@
+﻿@model IEnumerable<Lab03.Models.Equipment>
+@{
+    ViewData["Title"] = "Danh sách Dụng cụ - Vật tư";
+}
+
+<div class="container mt-4 animate__animated animate__fadeIn">
+    <h2 class="mb-4 text-primary">📋 Danh sách Dụng cụ - Vật tư</h2>
+    <div class="mb-3 text-end">
+        <a asp-action="Create" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> Thêm thiết bị mới
+        </a>
+    </div>
+    <form method="get" class="row g-3 mb-4">
+        <div class="col-md-4">
+            <select class="form-select" name="categoryId" onchange="this.form.submit()">
+                <option value="">-- Lọc theo danh mục --</option>
+                @foreach (var item in (SelectList)ViewBag.CategoryList)
+                {
+                    if (ViewBag.SelectedCategoryId?.ToString() == item.Value)
+                    {
+                        <option value="@item.Value" selected>@item.Text</option>
+                    }
+                    else
+                    {
+                        <option value="@item.Value">@item.Text</option>
+                    }
+                }
+
+            </select>
+        </div>
+        <div class="col-md-2">
+            <a asp-action="Index" class="btn btn-outline-secondary w-100">🔄 Đặt lại</a>
+        </div>
+    </form>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-light">
+            <tr>
+                <th>Tên sản phẩm</th>
+                <th>Danh mục</th>
+                <th>Số lượng hiện tại</th>
+                <th>Số lượng đã đặt mới</th>
+                <th>Số lượng mới</th>
+                <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.TenSanPham</td>
+                    <td>@item.Category?.Name</td>
+                    <td>@item.SoLuongHienTai</td>
+                    <td>@item.SoLuongDatMoi</td>
+                    <td>@item.SoLuongMoi</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@item.Id"
+                           class="btn btn-sm btn-warning" title="Chỉnh sửa">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </a>
+
+                        <a asp-action="Delete" asp-route-id="@item.Id"
+                           class="btn btn-sm btn-danger" title="Xóa">
+                            <i class="fa-solid fa-trash"></i>
+                        </a>
+                    </td>
+
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

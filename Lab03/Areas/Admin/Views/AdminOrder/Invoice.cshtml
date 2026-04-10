@@ -1,0 +1,116 @@
+﻿@model Lab03.Models.AdminOrderDetailViewModel
+@using System.Globalization
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Biên lai #@Model.Id</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            width: 80mm;
+            margin: auto;
+            padding: 10px;
+            background: #fff;
+            color: #000;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .info, .summary {
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        table {
+            width: 100%;
+            font-size: 13px;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            border: 1px dashed #999;
+            padding: 5px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f5f5f5;
+        }
+
+        .summary {
+            margin-top: 10px;
+            font-size: 13px;
+        }
+
+        .summary p {
+            margin: 3px 0;
+        }
+
+        .total {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .footer {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <h2>HÓA ĐƠN BÁN HÀNG</h2>
+
+    <div class="info">
+        <p><strong>Mã đơn:</strong> #@Model.Id</p>
+        <p><strong>Khách:</strong> @Model.CustomerFullName</p>
+        <p><strong>SĐT:</strong> @Model.PhoneNumber</p>
+        <p><strong>Địa chỉ:</strong> @Model.ShippingAddress</p>
+        <p><strong>Ngày đặt:</strong> @Model.OrderDate.ToString("dd/MM/yyyy")</p>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Sản phẩm</th>
+                <th>SL</th>
+                <th>Đơn giá</th>
+                <th>Thành tiền</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.OrderDetails)
+            {
+                var total = item.Price * item.Quantity;
+                    <tr>
+                        <td>@item.Product.Name</td>
+                        <td>@item.Quantity</td>
+                        <td>@item.Price.ToString("N0", new CultureInfo("vi-VN"))</td>
+                        <td>@total.ToString("N0", new CultureInfo("vi-VN"))</td>
+                    </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="summary">
+        <p><strong>Tạm tính:</strong> @Model.TotalBeforeDiscount.ToString("N0", new CultureInfo("vi-VN")) VNĐ</p>
+        <p><strong>Giảm giá:</strong> @Model.TotalDiscountAmount.ToString("N0", new CultureInfo("vi-VN")) VNĐ</p>
+        <p class="total">Thành tiền: @Model.FinalTotal.ToString("N0", new CultureInfo("vi-VN")) VNĐ</p>
+    </div>
+
+    <div class="footer">
+        <p>Thời gian in: @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</p>
+        <p>Xin cảm ơn quý khách!</p>
+    </div>
+</body>
+</html>

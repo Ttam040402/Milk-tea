@@ -1,0 +1,104 @@
+﻿@model Lab03.Models.Order
+@{
+    ViewData["Title"] = "Hoàn tất đơn hàng";
+}
+<div class="container py-5" style="max-width: 700px;">
+    <div class="card shadow-sm border-0">
+        <div class="card-body text-center py-5">
+            <!-- Icon thành công -->
+            <div class="mb-4">
+                <div style="
+                    width: 90px;
+                    height: 90px;
+                    margin: 0 auto;
+                    border-radius: 50%;
+                    background: #e8f9e9;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                ">
+                    <i class="fas fa-check-circle" style="font-size: 60px; color: #28a745;"></i>
+                </div>
+            </div>
+
+            <!-- Tiêu đề -->
+            <h2 class="fw-bold text-success mb-3">Đặt hàng thành công!</h2>
+
+            <!-- Nội dung -->
+            <p class="text-muted mb-4" style="font-size: 1.1rem;">
+                Cảm ơn bạn đã đặt hàng tại <strong>TeaDelight</strong>.
+                Mã đơn hàng của bạn là:
+            </p>
+            <div class="mb-4">
+                <span class="fw-bold" style="font-size: 1.5rem; color: #ff7e7e;">#@Model.Id</span>
+            </div>
+
+            <!-- Thông tin đơn hàng -->
+            <div class="text-start mb-4 p-4 bg-light rounded">
+                <h5 class="fw-bold mb-3">📋 Chi tiết đơn hàng</h5>
+                <div class="row mb-2">
+                    <div class="col-6 text-muted">Người nhận:</div>
+                    <div class="col-6 fw-semibold">@Model.CustomerFullName</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-6 text-muted">Số điện thoại:</div>
+                    <div class="col-6 fw-semibold">@Model.PhoneNumber</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-6 text-muted">Địa chỉ:</div>
+                    <div class="col-6 fw-semibold">@Model.ShippingAddress</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-6 text-muted">Phương thức thanh toán:</div>
+                    <div class="col-6 fw-semibold">
+                        @if (Model.PaymentMethod == "cod")
+                        {
+                            <span class="badge bg-info">COD</span>
+                        }
+                        else if (Model.PaymentMethod == "banking")
+                        {
+                            <span class="badge bg-primary">Chuyển khoản</span>
+                        }
+                        else if (Model.PaymentMethod == "momo")
+                        {
+                            <span class="badge bg-danger">MoMo</span>
+                        }
+                    </div>
+                </div>
+                @* <div class="row mb-2"> *@
+                @*     <div class="col-6 text-muted">Trạng thái thanh toán:</div> *@
+                @*     <div class="col-6 fw-semibold"> *@
+                @*         @if (Model.PaymentStatus == "Paid") *@
+                @*         { *@
+                @*             <span class="badge bg-success">✅ Đã thanh toán</span> *@
+                @*         } *@
+                @*         else *@
+                @*         { *@
+                @*             <span class="badge bg-warning">⏳ Chưa thanh toán</span> *@
+                @*         } *@
+                @*     </div> *@
+                @* </div> *@
+                <hr />
+                <div class="row">
+                    <div class="col-6 text-muted fs-5">Tổng tiền:</div>
+                    <div class="col-6 fw-bold text-danger fs-5">@Model.FinalTotal.ToString("N0") VNĐ</div>
+                </div>
+            </div>
+
+            <!-- Gợi ý hành động -->
+            <p class="text-muted mb-4">
+                Chúng tôi sẽ liên hệ xác nhận và giao hàng trong thời gian sớm nhất.
+            </p>
+
+            <!-- Nút điều hướng -->
+            <div class="d-flex justify-content-center gap-3">
+                <a href="/" class="btn btn-outline-secondary px-4 py-2">
+                    ← Quay về trang chủ
+                </a>
+                <a href="/Product" class="btn btn-success px-4 py-2">
+                    Tiếp tục mua hàng
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

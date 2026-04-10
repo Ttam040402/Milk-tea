@@ -1,0 +1,11 @@
+﻿@model Lab03.Models.Promotion
+
+<h2>Xóa ưu đãi</h2>
+<p>Bạn có chắc chắn muốn xóa ưu đãi "<strong>@Model.Title</strong>" không?</p>
+
+<form asp-area="Admin" asp-controller="AdminPromotion" asp-action="Delete" method="post" enctype="multipart/form-data">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Xóa</button>
+    <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+
+</form>

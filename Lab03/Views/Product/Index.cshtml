@@ -1,45 +1,291 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{  
+﻿@using X.PagedList
+@using X.PagedList.Mvc.Core
+@model IPagedList<Lab03.Models.Product>
+
+@{
+    ViewData["Title"] = "Danh sách sản phẩm";
 }
-@model IEnumerable<Lab03.Models.Product>
-<h2>Products</h2>
-<table class="table">
-    <thead>
-        <tr>
-            <th>Image</th>
-            <th>Name</th>
-            <th>Price</th>
-            <th>Description</th>
-            <th>Category</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
+<style>
+    .filter-pill {
+        padding: 8px 18px;
+        border-radius: 50px;
+        border: 1px solid #dcdcdc;
+        background: #fff;
+        color: #555;
+        text-decoration: none;
+        font-weight: 500;
+        transition: 0.25s ease;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+        .filter-pill:hover {
+            background: #f2f8ff;
+            border-color: #8ac5ff;
+            color: #007bff;
+            transform: translateY(-2px);
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        }
+
+        .filter-pill.active {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white !important;
+            border-color: transparent;
+            box-shadow: 0 3px 8px rgba(0, 150, 255, 0.3);
+        }
+
+    /* Toast notification styles */
+    .toast-notification {
+        position: fixed;
+        top: 100px;
+        right: 20px;
+        z-index: 9999;
+        min-width: 300px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        padding: 15px 20px;
+        display: none;
+        animation: slideInRight 0.3s ease-out;
+    }
+
+    keyframes slideInRight {
+        from
+
+    {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+
+    }
+
+    .toast-notification.show {
+        display: block;
+    }
+
+    .toast-notification.success {
+        border-left: 4px solid #28a745;
+    }
+
+    .toast-notification.error {
+        border-left: 4px solid #dc3545;
+    }
+
+    .toast-notification .toast-icon {
+        font-size: 24px;
+        margin-right: 10px;
+    }
+
+    .toast-notification .toast-close {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        cursor: pointer;
+        color: #999;
+        font-size: 20px;
+    }
+
+        .toast-notification .toast-close:hover {
+            color: #333;
+        }
+</style>
+
+<!-- Toast Notification -->
+<div id="toastNotification" class="toast-notification">
+    <span class="toast-close" onclick="closeToast()">×</span>
+    <div class="d-flex align-items-center">
+        <span class="toast-icon">✅</span>
+        <div>
+            <strong id="toastTitle">Thành công!</strong>
+            <p class="mb-0 small" id="toastMessage">Đã thêm sản phẩm vào giỏ hàng</p>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4 container">
+    <h2 class="mb-4">Danh sách sản phẩm</h2>
+
+    <div class="mb-4">
+        <div class="d-flex flex-wrap gap-2">
+
+            <!-- Nút tất cả -->
+            <a asp-action="Index"
+               class="filter-pill @(ViewBag.SelectedCategoryId == null ? "active" : "")">
+                🛒 Tất cả
+            </a>
+
+            <!-- Các danh mục -->
+            @foreach (var category in ViewBag.Categories)
+            {
+                <a asp-action="Index"
+                   asp-route-categoryId="@category.Id"
+                   class="filter-pill @(ViewBag.SelectedCategoryId == category.Id ? "active" : "")">
+                    @category.Name
+                </a>
+            }
+        </div>
+    </div>
+
+    <!-- Hiển thị sản phẩm -->
+    <div class="row">
         @foreach (var product in Model)
         {
-            <tr>
-                <td>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
                     @if (!string.IsNullOrEmpty(product.ImageUrl))
                     {
-                        <img src="@product.ImageUrl" alt="@product.Name" style="width: 50px; height: 50px;" />
+                        <img src="@product.ImageUrl" class="card-img-top" alt="@product.Name" style="height: 200px; object-fit: cover;">
                     }
                     else
                     {
-                        <span>No image</span>
+                        <div class="py-5 bg-light text-center" style="height: 200px;">
+                            <i class="fas fa-image fa-3x text-muted"></i>
+                            <p class="text-muted mt-2">Không có ảnh</p>
+                        </div>
                     }
-                </td>
-                <td>@product.Name</td>
-                <td>@product.Price</td>
-                <td>@product.Description</td>
-                <td>@product.Category?.Name</td>
-                <td>
-                    <a asp-action="Display" asp-route-id="@product.Id">View</a> |
-                    <a asp-action="Update" asp-route-id="@product.Id">Edit</a> |
-                    <a asp-action="Delete" asp-route-id="@product.Id">Delete</a>
-                </td>
-            </tr>
+
+                    <div class="card-body">
+                        <h5 class="card-title">@product.Name</h5>
+                        <p class="card-text text-muted">@product.Description</p>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="text-danger font-weight-bold">@product.Price.ToString("N0") VNĐ</span>
+                            <span class="badge bg-info text-dark">@product.Category?.Name</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="btn-group">
+                                <a asp-action="Display" asp-route-id="@product.Id" class="btn btn-sm">
+                                    <i class="fas fa-eye"></i> Xem
+                                </a>
+                            </div>
+
+                            <div class="input-group" style="width: auto;">
+                                <input type="number"
+                                       class="form-control quantity-input"
+                                       data-product-id="@product.Id"
+                                       value="1"
+                                       min="1"
+                                       style="width: 70px;" />
+                                <button type="button"
+                                        class="btn btn-success btn-sm add-to-cart-btn"
+                                        data-product-id="@product.Id"
+                                        data-product-name="@product.Name">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         }
-    </tbody>
-</table>
+    </div>
+
+
+    <!-- PHÂN TRANG -->
+    <div class="d-flex justify-content-center mt-4">
+        @Html.PagedListPager(Model, page => Url.Action("Index", new
+        {
+            page,
+                categoryId = ViewBag.SelectedCategoryId
+                }),
+                new PagedListRenderOptions
+                {
+                    DisplayLinkToFirstPage = PagedListDisplayMode.Always,
+                    DisplayLinkToLastPage = PagedListDisplayMode.Always,
+                    DisplayLinkToPreviousPage = PagedListDisplayMode.Always,
+                    DisplayLinkToNextPage = PagedListDisplayMode.Always,
+                    Display = PagedListDisplayMode.IfNeeded,
+                    UlElementClasses = new[] { "pagination" },
+                    LiElementClasses = new[] { "page-item" },
+                    PageClasses = new[] { "page-link" }
+                })
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Xử lý thêm vào giỏ hàng
+            $('.add-to-cart-btn').click(function(e) {
+                e.preventDefault();
+
+                var $btn = $(this);
+                var productId = $btn.data('product-id');
+                var productName = $btn.data('product-name');
+                var quantity = $btn.closest('.input-group').find('.quantity-input').val();
+
+                // Disable button để tránh click nhiều lần
+                $btn.prop('disabled', true);
+                var originalHtml = $btn.html();
+                $btn.html('<i class="fas fa-spinner fa-spin"></i>');
+
+                $.ajax({
+                    url: '/ShoppingCart/AddToCart',
+                    type: 'POST',
+                    data: {
+                        productId: productId,
+                        quantity: quantity
+                    },
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    success: function(response) {
+                        if(response.success) {
+                            // Cập nhật số lượng giỏ hàng
+                            $('#cart-count').text(response.cartItemCount);
+
+                            // Hiển thị thông báo thành công
+                            showToast('success', 'Thành công!', `Đã thêm "${productName}" vào giỏ hàng`);
+
+                            // Reset quantity về 1
+                            $btn.closest('.input-group').find('.quantity-input').val(1);
+                        } else {
+                            showToast('error', 'Lỗi!', 'Không thể thêm sản phẩm vào giỏ hàng');
+                        }
+                    },
+                    error: function() {
+                        showToast('error', 'Lỗi!', 'Có lỗi xảy ra khi thêm sản phẩm');
+                    },
+                    complete: function() {
+                        // Enable lại button
+                        $btn.prop('disabled', false);
+                        $btn.html(originalHtml);
+                    }
+                });
+            });
+
+            // Xử lý Enter key trong input quantity
+            $('.quantity-input').keypress(function(e) {
+                if(e.which === 13) { // Enter key
+                    e.preventDefault();
+                    $(this).closest('.input-group').find('.add-to-cart-btn').click();
+                }
+            });
+        });
+
+        function showToast(type, title, message) {
+            var $toast = $('#toastNotification');
+            var icon = type === 'success' ? '✅' : '❌';
+
+            $toast.removeClass('success error').addClass(type);
+            $toast.find('.toast-icon').text(icon);
+            $toast.find('#toastTitle').text(title);
+            $toast.find('#toastMessage').text(message);
+
+            $toast.addClass('show');
+
+            // Tự động ẩn sau 3 giây
+            setTimeout(function() {
+                closeToast();
+            }, 3000);
+        }
+
+        function closeToast() {
+            $('#toastNotification').removeClass('show');
+        }
+    </script>
+}

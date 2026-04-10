@@ -1,0 +1,46 @@
+﻿@model IEnumerable<Lab03.Models.Promotion>
+
+@{
+    ViewBag.Title = "Danh sách khuyến mãi";
+}
+
+<h2>Danh sách khuyến mãi</h2>
+
+<a asp-action="Create" class="btn btn-primary mb-3">Thêm Ưu Đãi</a>
+<a href="/Admin/AdminPromotion/Create" class="btn btn-success mb-3">➕ Thêm danh mục mới</a>
+
+
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>Tiêu đề</th>
+            <th>Mô tả</th>
+            <th>Hình ảnh</th>
+            <th>Ngày bắt đầu</th>
+            <th>Ngày kết thúc</th>
+            <th>Hành động</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Title</td>
+                <td>@item.Description</td>
+                <td>
+                    @if (!string.IsNullOrEmpty(item.ImageUrl))
+                    {
+                        <img src="@item.ImageUrl" alt="Hình khuyến mãi" width="100" />
+                    }
+                </td>
+                <td>@item.StartDate.ToString("dd/MM/yyyy")</td>
+                <td>@item.EndDate.ToString("dd/MM/yyyy")</td>
+                <td>
+                    <a href="@Url.Action("Details", "Admin", new { id = item.Id })" class="btn btn-info btn-sm">Chi tiết</a>
+                    <a href="@Url.Action("Edit", "Admin", new { id = item.Id })" class="btn btn-warning btn-sm">Sửa</a>
+                    <a href="@Url.Action("Delete", "Admin", new { id = item.Id })" class="btn btn-danger btn-sm" onclick="return confirm('Bạn có chắc chắn muốn xóa?');">Xóa</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

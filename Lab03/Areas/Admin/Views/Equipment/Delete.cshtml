@@ -1,0 +1,49 @@
+﻿@model Lab03.Models.Equipment
+@{
+    ViewData["Title"] = "Xóa Thiết Bị";
+}
+
+<div class="container mt-4 animate__animated animate__fadeIn">
+    <h2 class="mb-4 text-danger">❌ Xác nhận xóa thiết bị</h2>
+    <div class="alert alert-warning">
+        Bạn có chắc chắn muốn xóa thiết bị <strong>@Model.TenSanPham</strong> không?
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <label class="form-label">Tên sản phẩm:</label>
+            <p class="form-control-plaintext">@Model.TenSanPham</p>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Danh mục:</label>
+            <p class="form-control-plaintext">@Model.Category?.Name</p>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <label class="form-label">Số lượng hiện tại:</label>
+            <p class="form-control-plaintext">@Model.SoLuongHienTai</p>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Số lượng đã đặt mới:</label>
+            <p class="form-control-plaintext">@Model.SoLuongDatMoi</p>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Số lượng mới:</label>
+            <p class="form-control-plaintext">@Model.SoLuongMoi</p>
+        </div>
+    </div>
+
+    <form asp-action="DeleteConfirmed" method="post">
+        <input type="hidden" asp-for="Id" />
+        <div class="d-flex justify-content-between">
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Quay lại
+            </a>
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash"></i> Xác nhận xóa
+            </button>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,124 @@
+﻿@{
+    ViewData["Title"] = "Nhà Cung Cấp";
+}
+
+<h2 class="mb-3">Nhà Cung Cấp</h2>
+
+<table class="table table-bordered">
+    <thead class="table-primary">
+        <tr>
+            <th>Tên nhà cung cấp</th>
+            <th>Địa chỉ</th>
+            <th>SĐT</th>
+            <th>Ngày đặt</th>
+            <th>Ngày giao</th>
+            <th>Hành động</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var supplier in Model)
+        {
+            <tr>
+                <td>@supplier.Name</td>
+                <td>@supplier.Address</td>
+                <td>@supplier.Phone</td>
+                <td>@supplier.OrderDate.ToShortDateString()</td>
+                <td>@supplier.DeliveryDate.ToShortDateString()</td>
+                <td>
+                    <button class="btn btn-warning btn-sm edit-btn"
+                            data-id="@supplier.Id"
+                            data-name="@supplier.Name"
+                            data-address="@supplier.Address"
+                            data-phone="@supplier.Phone"
+                            data-orderdate="@supplier.OrderDate.ToString("yyyy-MM-dd")"
+                            data-deliverydate="@supplier.DeliveryDate.ToString("yyyy-MM-dd")"
+                            title="Chỉnh sửa">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </button>
+
+                    <button class="btn btn-danger btn-sm delete-btn"
+                            data-id="@supplier.Id"
+                            title="Xóa">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </td>
+
+            </tr>
+        }
+    </tbody>
+</table>
+
+<button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#supplierModal">Thêm Nhà Cung Cấp</button>
+
+<div class="modal fade" id="supplierModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Nhà Cung Cấp</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="supplierForm" method="post">
+                    <input type="hidden" id="supplierId" name="Id" />
+                    <div class="mb-2">
+                        <label>Tên nhà cung cấp</label>
+                        <input type="text" id="supplierName" name="Name" class="form-control" required />
+                    </div>
+                    <div class="mb-2">
+                        <label>Địa chỉ</label>
+                        <input type="text" id="supplierAddress" name="Address" class="form-control" required />
+                    </div>
+                    <div class="mb-2">
+                        <label>SĐT</label>
+                        <input type="text" id="supplierPhone" name="Phone" class="form-control" required />
+                    </div>
+                    <div class="mb-2">
+                        <label>Ngày đặt</label>
+                        <input type="date" id="supplierOrderDate" name="OrderDate" class="form-control" required />
+                    </div>
+                    <div class="mb-2">
+                        <label>Ngày giao</label>
+                        <input type="date" id="supplierDeliveryDate" name="DeliveryDate" class="form-control" required />
+                    </div>
+                    <button type="submit" class="btn btn-primary">Lưu</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        $(".edit-btn").click(function () {
+            $("#supplierId").val($(this).data("id"));
+            $("#supplierName").val($(this).data("name"));
+            $("#supplierAddress").val($(this).data("address"));
+            $("#supplierPhone").val($(this).data("phone"));
+            $("#supplierOrderDate").val($(this).data("orderdate"));
+            $("#supplierDeliveryDate").val($(this).data("deliverydate"));
+            $("#supplierForm").attr("action", "/Admin/Supplier/Edit");
+            $("#supplierModal").modal("show");
+        });
+
+        $(".delete-btn").click(function () {
+            if (confirm("Bạn có chắc chắn muốn xóa?")) {
+                let id = $(this).data("id");
+                $.post("/Admin/Supplier/Delete", { id: id }, function () {
+                    location.reload();
+                }).fail(function (xhr) {
+                    alert("Lỗi: " + xhr.responseText);
+                });
+            }
+        });
+
+        $("#supplierForm").submit(function (e) {
+            e.preventDefault();
+            let formAction = $("#supplierForm").attr("action") || "/Admin/Supplier/Create";
+            $.post(formAction, $("#supplierForm").serialize(), function () {
+                location.reload();
+            }).fail(function (xhr) {
+                alert("Lỗi: " + xhr.responseText);
+            });
+        });
+    });
+</script>

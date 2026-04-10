@@ -1,0 +1,12 @@
+﻿namespace Lab03.Models
+{
+    public class UserOrderViewModel
+    {
+        public int Id { get; set; }
+        public DateTime OrderDate { get; set; }
+        public string Status { get; set; }
+        public decimal TotalBeforeDiscount { get; set; }
+        public decimal TotalDiscountAmount { get; set; }
+        public decimal FinalTotal { get; set; }
+    }
+}

@@ -1,0 +1,103 @@
+﻿@model X.PagedList.IPagedList<Lab03.Models.CustomerPoint>
+@using X.PagedList.Mvc.Core
+
+@{
+    ViewBag.Title = "Tích điểm khách hàng";
+    var currentPageSize = ViewBag.CurrentPageSize ?? 10;
+}
+
+<div class="col-md-12">
+    <!-- Form Tìm kiếm -->
+    <form method="get" asp-action="Index" class="d-flex align-items-center mb-4 w-100 gap-3">
+        <label for="searchPhoneNumber" class="mb-0" style="min-width: 220px;">Tìm kiếm theo số điện thoại:</label>
+        <input type="text" id="searchPhoneNumber" name="searchPhoneNumber" class="form-control" placeholder="Nhập số điện thoại" value="@Context.Request.Query["searchPhoneNumber"]" style="flex: 1;" />
+        <button type="submit" class="btn btn-primary px-4">Tìm kiếm</button>
+    </form>
+</div>
+
+<!-- Phân trang và chọn số dòng -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <!-- Dropdown thay đổi số dòng -->
+    <form method="get" asp-action="Index" class="d-flex align-items-center gap-2">
+        <label class="mb-0" style="white-space: nowrap;">Hiển thị:</label>
+        <select name="pageSize" class="form-control" onchange="this.form.submit()" style="width: auto;">
+            <option value="10" selected="@(currentPageSize == 10)">10 dòng</option>
+            <option value="50" selected="@(currentPageSize == 50)">50 dòng</option>
+            <option value="100" selected="@(currentPageSize == 100)">100 dòng</option>
+        </select>
+        <!-- Giữ lại giá trị tìm kiếm -->
+        <input type="hidden" name="searchPhoneNumber" value="@Context.Request.Query["searchPhoneNumber"]" />
+    </form>
+
+
+    <!-- Liên kết phân trang -->
+    <div class="d-flex justify-content-center">
+        @Html.PagedListPager(Model, page => Url.Action("Index", new
+            {
+                page,
+                pageSize = currentPageSize,
+                searchPhoneNumber = Context.Request.Query["searchPhoneNumber"]
+            }),
+                 new PagedListRenderOptions
+        {
+            DisplayLinkToFirstPage = PagedListDisplayMode.Always,
+            DisplayLinkToLastPage = PagedListDisplayMode.Always,
+            DisplayLinkToPreviousPage = PagedListDisplayMode.Always,
+            DisplayLinkToNextPage = PagedListDisplayMode.Always,
+            DisplayEllipsesWhenNotShowingAllPageNumbers = true,
+            MaximumPageNumbersToDisplay = 5,
+            UlElementClasses = new[] { "pagination" },
+            LiElementClasses = new[] { "page-item" },
+            PageClasses = new[] { "page-link" }
+        })
+    </div>
+</div>
+
+<!-- Bảng dữ liệu -->
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>Tên người dùng</th>
+            <th>SĐT</th>
+            <th>Điểm tích lũy</th>
+            <th>Lý do</th>
+            <th>Ngày cập nhật</th>
+			<th>Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.User?.UserName</td>
+                <td>@item.User?.PhoneNumber</td>
+                <td>@item.Points</td>
+                <td>@item.Reason</td>
+                <td>@item.Date.ToString("dd/MM/yyyy HH:mm")</td>
+                <td class="text-nowrap">
+                    <div class="d-flex gap-2">
+                        <!-- Points Management Actions -->
+                        <a href="@Url.Action("AddPointsForm", "AdminCustomerPoint", new { userId = item.UserId })"
+                           class="btn btn-success btn-sm"
+                           title="Thêm điểm">
+                            <i class="fas fa-plus-circle"></i> 
+                        </a>
+
+                        <a href="@Url.Action("SubtractPointsForm", "AdminCustomerPoint", new { userId = item.UserId })"
+                           class="btn btn-danger btn-sm"
+                           title="Trừ điểm">
+                            <i class="fas fa-minus-circle"></i> 
+                        </a>
+
+                        <a href="@Url.Action("History", "AdminCustomerPoint", new { userId = item.UserId })"
+                           class="btn btn-info btn-sm"
+                           title="Xem lịch sử">
+                            <i class="fas fa-history"></i> 
+                        </a>
+                    </div>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />

@@ -1,0 +1,24 @@
+﻿@model Lab03.Models.Order
+
+@{
+    ViewData["Title"] = "Mua lại đơn hàng #" + Model.Id;
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">Đã thêm sản phẩm từ đơn hàng #@Model.Id vào giỏ hàng</h2>
+
+    <p>Chúng tôi đã thêm các sản phẩm sau vào giỏ hàng của bạn:</p>
+
+    <ul class="list-group mb-4">
+        @foreach (var item in Model.OrderDetails)
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                @item.Product.Name
+                <span>@item.Quantity x @item.Product.Price.ToString("N0")đ</span>
+            </li>
+        }
+    </ul>
+
+    <a href="@Url.Action("Index", "ShoppingCart")" class="btn btn-primary">Đi tới giỏ hàng</a>
+    <a href="@Url.Action("Orders", "User")" class="btn btn-secondary ms-2">Trở về đơn hàng</a>
+</div>

@@ -1,0 +1,121 @@
+﻿@model Lab03.Models.Discount
+@{
+    ViewData["Title"] = "Thêm ưu đãi mới";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container">
+    <h2>Thêm ưu đãi mới</h2>
+
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label asp-for="Code" class="control-label">Mã ưu đãi</label>
+                    <input asp-for="Code" class="form-control" required />
+                    <span asp-validation-for="Code" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label asp-for="Name" class="control-label">Tên ưu đãi</label>
+                    <input asp-for="Name" class="form-control" required />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group mb-3">
+            <label asp-for="Description" class="control-label">Mô tả</label>
+            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label asp-for="Type" class="control-label">Loại ưu đãi</label>
+                    <select asp-for="Type" class="form-control" required>
+                        <option value="@Lab03.Models.DiscountType.Percentage">Theo phần trăm (%)</option>
+                        <option value="@Lab03.Models.DiscountType.FixedAmount">Số tiền cố định (VNĐ)</option>
+                    </select>
+                    <span asp-validation-for="Type" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label asp-for="Value" class="control-label">Giá trị</label>
+                    <input asp-for="Value" class="form-control" type="number" min="0" required />
+                    <span asp-validation-for="Value" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label asp-for="MinimumOrderValue" class="control-label">Giá trị đơn hàng tối thiểu (VNĐ)</label>
+                    <input asp-for="MinimumOrderValue" class="form-control" type="number" min="0" value="0" />
+                    <span asp-validation-for="MinimumOrderValue" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label asp-for="MaximumDiscountAmount" class="control-label">Giảm giá tối đa (VNĐ)</label>
+                    <input asp-for="MaximumDiscountAmount" class="form-control" type="number" min="0" value="0" />
+                    <span class="text-muted">Để 0 nếu không giới hạn</span>
+                    <span asp-validation-for="MaximumDiscountAmount" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label asp-for="StartDate" class="control-label">Ngày bắt đầu</label>
+                    <input asp-for="StartDate" class="form-control" type="datetime-local" required />
+                    <span asp-validation-for="StartDate" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label asp-for="EndDate" class="control-label">Ngày kết thúc</label>
+                    <input asp-for="EndDate" class="form-control" type="datetime-local" required />
+                    <span asp-validation-for="EndDate" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label asp-for="UsageLimit" class="control-label">Giới hạn sử dụng</label>
+                    <input asp-for="UsageLimit" class="form-control" type="number" min="0" value="0" />
+                    <span class="text-muted">Để 0 nếu không giới hạn</span>
+                    <span asp-validation-for="UsageLimit" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <div class="form-check mt-4">
+                        <input asp-for="IsActive" class="form-check-input" type="checkbox" checked />
+                        <label asp-for="IsActive" class="form-check-label">Kích hoạt ưu đãi</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <input type="submit" value="Lưu" class="btn btn-primary" />
+            <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

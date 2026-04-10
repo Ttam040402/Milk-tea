@@ -1,0 +1,25 @@
+﻿@model Lab03.Models.ApplicationUser
+
+@{
+    ViewBag.Title = "Thêm điểm thủ công";
+}
+
+<h2>Thêm điểm cho @Model.UserName</h2>
+
+<form method="post" asp-action="AddPoints" class="form-inline">
+    <input type="hidden" name="userId" value="@Model.Id" />
+
+    <div class="form-group">
+        <label for="points" class="mr-2">Số điểm:</label>
+        <input type="number" name="points" id="points" class="form-control" required />
+    </div>
+
+    <div class="form-group">
+        <label for="reason" class="mr-2">Lý do:</label>
+        <input type="text" name="reason" id="reason" class="form-control" required />
+    </div>
+    <br/>
+    <button type="submit" class="btn btn-primary">Thêm điểm</button>
+</form>
+<!-- Nút Quay lại -->
+<a href="@Url.Action("Index", "AdminCustomerPoint")" class="btn btn-secondary mt-3">Quay lại</a>

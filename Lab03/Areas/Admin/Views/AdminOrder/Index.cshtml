@@ -1,0 +1,214 @@
+﻿@model IEnumerable<Lab03.Models.Order>
+@using Lab03.Models
+@{
+    ViewData["Title"] = "Danh sách đơn hàng";
+    var filter = ViewBag.CurrentFilter as OrderFilterModel;
+}
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">
+            <i class="fas fa-list me-2"></i>Danh sách đơn hàng
+        </h2>
+    </div>
+
+    <!-- Bộ lọc và tìm kiếm -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="mb-3">
+                <a asp-action="Index" asp-route-SortBy="date_desc" class="btn btn-outline-primary me-2">
+                    <i class="fas fa-arrow-up"></i> Đơn hàng mới nhất
+                </a>
+                <a asp-action="Index" asp-route-SortBy="date_asc" class="btn btn-outline-secondary me-2">
+                    <i class="fas fa-arrow-down"></i> Đơn hàng cũ nhất
+                </a>
+                <a asp-action="Index" asp-route-PaymentStatus="Pending" class="btn btn-outline-warning">
+                    <i class="fas fa-exclamation-circle"></i> Chờ xác nhận thanh toán
+                </a>
+            </div>
+
+            <form asp-action="Index" method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label small">Tìm kiếm</label>
+                    <input type="text"
+                           name="SearchTerm"
+                           class="form-control"
+                           placeholder="Tìm theo mã đơn, tên KH..."
+                           value="@filter?.SearchTerm" />
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label small">Trạng thái đơn</label>
+                    <select name="Status" class="form-select">
+                        <option value="">Tất cả</option>
+                        <option value="Chờ xác nhận" selected="@(filter?.Status == "Chờ xác nhận")">
+                            Chờ xác nhận
+                        </option>
+                        <option value="Đang giao hàng" selected="@(filter?.Status == "Đang giao hàng")">
+                            Đang giao hàng
+                        </option>
+                        <option value="Đã giao" selected="@(filter?.Status == "Đã giao")">
+                            Đã giao
+                        </option>
+                        <option value="Đã hủy" selected="@(filter?.Status == "Đã hủy")">
+                            Đã hủy
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label small">Trạng thái thanh toán</label>
+                    <select name="PaymentStatus" class="form-select">
+                        <option value="">Tất cả</option>
+                        <option value="Pending" selected="@(filter?.PaymentStatus == "Pending")">
+                            Chưa thanh toán
+                        </option>
+                        <option value="Paid" selected="@(filter?.PaymentStatus == "Paid")">
+                            Đã thanh toán
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label small">Từ ngày</label>
+                    <input type="date"
+                           name="StartDate"
+                           class="form-control"
+                           value="@(filter?.StartDate?.ToString("yyyy-MM-dd"))" />
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label small">Đến ngày</label>
+                    <input type="date"
+                           name="EndDate"
+                           class="form-control"
+                           value="@(filter?.EndDate?.ToString("yyyy-MM-dd"))" />
+                </div>
+
+                <div class="col-md-12">
+                    <button type="submit" class="btn btn-primary me-2">
+                        <i class="fas fa-filter me-1"></i>Lọc
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="fas fa-sync-alt me-1"></i>Reset
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bảng danh sách -->
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 80px;">Mã đơn</th>
+                            <th style="width: 180px;">Khách hàng</th>
+                            <th style="width: 130px;">Ngày đặt</th>
+                            <th style="width: 120px;">Thanh toán</th>
+                            <th style="width: 120px;">Trạng thái</th>
+                            <th class="text-end" style="width: 120px;">Tổng tiền</th>
+                            <th style="width: 200px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model)
+                        {
+                            var needPaymentConfirm = order.PaymentStatus == "Pending" &&
+                            (order.PaymentMethod == "banking" || order.PaymentMethod == "momo");
+
+                            <tr>
+                                <td>
+                                    <strong>#@order.Id</strong>
+                                    @if (needPaymentConfirm)
+                                    {
+                                        <br />
+                                        <span class="badge bg-warning badge-sm">
+                                            <i class="fas fa-exclamation-circle"></i> Chưa TT
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">@order.CustomerFullName</div>
+                                    <small class="text-muted">@order.User?.UserName</small>
+                                </td>
+                                <td>
+                                    <div>@order.OrderDate.ToString("dd/MM/yyyy")</div>
+                                    <small class="text-muted">@order.OrderDate.ToString("HH:mm")</small>
+                                </td>
+                                <td>
+                                    @if (order.PaymentMethod == "cod")
+                                    {
+                                        <span class="badge bg-secondary">
+                                            <i class="fas fa-money-bill-wave"></i> COD
+                                        </span>
+                                    }
+                                    else if (order.PaymentMethod == "banking")
+                                    {
+                                        <span class="badge bg-info">
+                                            <i class="fas fa-university"></i> Banking
+                                        </span>
+                                    }
+                                    else if (order.PaymentMethod == "momo")
+                                    {
+                                        <span class="badge bg-info">
+                                            <i class="fas fa-wallet"></i> MoMo
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (order.Status == "Đã giao")
+                                    {
+                                        <span class="badge bg-success">@order.Status</span>
+                                    }
+                                    else if (order.Status == "Đang giao hàng")
+                                    {
+                                        <span class="badge bg-primary">@order.Status</span>
+                                    }
+                                    else if (order.Status == "Chờ xác nhận")
+                                    {
+                                        <span class="badge bg-warning text-dark">@order.Status</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">@order.Status</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <strong>@order.FinalTotal.ToString("N0")</strong>
+                                    <br />
+                                    <small class="text-muted">VNĐ</small>
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        <!-- Chi tiết -->
+                                        <a asp-action="Details"
+                                           asp-route-id="@order.Id"
+                                           class="btn btn-sm btn-info"
+                                           title="Chi tiết đơn hàng">
+                                            <i class="fas fa-eye"></i> 
+                                        </a>
+
+                                        <!-- In hóa đơn -->
+                                        <a asp-action="ExportToPdf"
+                                           asp-route-id="@order.Id"
+                                           class="btn btn-sm btn-secondary"
+                                           title="In hóa đơn">
+                                            <i class="fas fa-print"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+}

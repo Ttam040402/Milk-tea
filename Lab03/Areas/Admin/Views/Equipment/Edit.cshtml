@@ -1,0 +1,32 @@
+﻿@model Lab03.Models.Equipment
+
+@{
+    ViewData["Title"] = "Chỉnh Sửa Thiết Bị";
+}
+
+<div class="container mt-4 animate__animated animate__fadeIn">
+    <h2 class="mb-4 text-warning">✏️ Chỉnh sửa thiết bị</h2>
+
+    <form asp-action="Edit" method="post" class="p-4 shadow rounded bg-white">
+        <input type="hidden" asp-for="Id" />
+        <div class="mb-3">
+            <label asp-for="TenSanPham" class="form-label">Tên Sản Phẩm</label>
+            <input asp-for="TenSanPham" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label asp-for="SoLuongHienTai" class="form-label">Số Lượng Hiện Tại</label>
+            <input asp-for="SoLuongHienTai" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label asp-for="SoLuongDatMoi" class="form-label">Số Lượng Đặt Mới</label>
+            <input asp-for="SoLuongDatMoi" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label asp-for="CategoryId" class="form-label">Danh mục</label>
+            <select asp-for="CategoryId" class="form-select" asp-items="ViewBag.CategoryList"></select>
+        </div>
+        <button type="submit" class="btn btn-warning">
+            <i class="bi bi-pencil-square"></i> Cập nhật
+        </button>
+    </form>
+</div>

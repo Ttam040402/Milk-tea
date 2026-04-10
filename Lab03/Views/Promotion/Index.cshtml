@@ -1,0 +1,25 @@
+﻿@model List<Lab03.Models.Promotion>
+@{
+    ViewBag.Title = "Ưu đãi TeaDelight";
+}
+
+<h2 class="text-center" style="margin-top: 30px; margin-bottom: 20px;">Ưu đãi đặc biệt</h2>
+
+
+
+<div class="row">
+    @foreach (var promo in Model)
+    {
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <!-- Ảnh full khung -->
+                <a href="@Url.Action("Details", "Promotion", new { id = promo.Id })">
+                    <img src="@promo.ImageUrl" class="card-img-top" style="width: 100%; height: 100%; object-fit: cover;" alt="@promo.Title">
+                </a>
+                <div class="card-body text-center">
+                    <a href="@Url.Action("Details", "Promotion", new { id = promo.Id })" class="btn btn-primary">Xem chi tiết</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

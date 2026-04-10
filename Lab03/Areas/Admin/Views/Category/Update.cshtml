@@ -1,0 +1,21 @@
+﻿@model Lab03.Models.Category
+
+@{
+    ViewData["Title"] = "Cập nhật Danh mục";
+}
+
+<h2>Cập Nhật Danh Mục</h2>
+
+<form asp-action="Update" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <div class="form-group">
+        <label asp-for="Name"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Cập nhật</button>
+</form>
+
+<a asp-action="Index" class="btn btn-secondary">Quay về</a>

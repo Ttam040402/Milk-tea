@@ -1,0 +1,30 @@
+﻿@model Lab03.Models.ApplicationUser
+
+@{
+    ViewBag.Title = "Trừ điểm thủ công";
+}
+
+<h2>Trừ điểm từ @Model.UserName</h2>
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
+<form method="post" asp-action="SubtractPoints" class="form-inline">
+    <input type="hidden" name="userId" value="@Model.Id" />
+
+    <div class="form-group">
+        <label for="points" class="mr-2">Số điểm cần trừ:</label>
+        <input type="number" name="points" id="points" class="form-control" required min="1" />
+    </div>
+
+    <div class="form-group">
+        <label for="reason" class="mr-2">Lý do:</label>
+        <input type="text" name="reason" id="reason" class="form-control" required />
+    </div>
+    <br />
+    <button type="submit" class="btn btn-danger">Trừ điểm</button>
+</form>
+
+<a href="@Url.Action("Index", "AdminCustomerPoint")" class="btn btn-secondary mt-3">Quay lại</a>

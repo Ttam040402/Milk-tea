@@ -1,88 +1,570 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@using Microsoft.AspNetCore.Identity
+@using Lab03.Extensions
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+@using System.Text.Json;
+<!DOCTYPE html>
+<html lang="vi">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Lab03</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/Lab03.styles.css" asp-append-version="true" />
-    <style>
-        .custom-navbar {
-            background: linear-gradient(135deg, #0077B6, #00B4D8);
-            padding: 15px 20px;
-            border-radius: 10px;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-        }
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>@ViewData["Title"] - TeaDelight</title>
+	<!-- Bootstrap CSS -->
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+	<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+	<style>
+		:root {
+			--primary-color: #FF69B4;
+			--secondary-color: #4ECDC4;
+			--accent-color: #FFE66D;
+			--text-color: #2D3E50;
+			--light-bg: #F7F9FB;
+		}
 
-            .custom-navbar .nav-link {
-                font-size: 18px;
-                font-weight: 500;
-                transition: 0.3s;
-            }
+		.brand h1 {
+			font-family: 'Dancing Script', cursive;
+			margin: 0;
+			font-size: 2.2rem;
+			color: var(--primary-color);
+		}
 
-                .custom-navbar .nav-link:hover {
-                    color: #FFD700 !important;
-                    transform: scale(1.05);
-                }
-        /* Footer Styling */
-        .footer {
-            background: #222;
-            color: #bbb;
-            padding: 20px 0;
-            text-align: center;
-        }
+		.nav-link {
+			position: relative;
+			color: #343a40; /* màu mặc định */
+			transition: color 0.3s ease;
+		}
 
-            .footer a {
-                color: #00B4D8;
-            }
-    </style>
+			.nav-link::after {
+				content: "";
+				position: absolute;
+				width: 0;
+				height: 2px;
+				bottom: 0;
+				left: 0;
+				background-color: #dc3545; /* đỏ */
+				transition: width 0.3s ease;
+			}
+
+			.nav-link:hover::after {
+				width: 100%;
+			}
+
+			.nav-link.active {
+				color: #dc3545 !important;
+				font-weight: bold;
+			}
+
+				.nav-link.active::after {
+					width: 100%;
+				}
+
+		.user-icon {
+			width: 40px;
+			height: 40px;
+			border-radius: 50%;
+			cursor: pointer;
+		}
+
+		.user-menu {
+			display: none;
+			position: absolute;
+			right: 0;
+			top: 100%;
+			background-color: white;
+			padding: 1rem;
+			box-shadow: 0 0 10px rgba(0,0,0,0.1);
+			z-index: 1000;
+			width: 200px;
+		}
+
+		.user-icon-container:hover .user-menu {
+			display: block;
+		}
+
+		.user-avatar {
+			width: 60px;
+			height: 60px;
+			border-radius: 50%;
+			margin: 0 auto 10px auto;
+			display: block;
+		}
+
+		.username {
+			text-align: center;
+			font-weight: bold;
+			margin-bottom: 10px;
+		}
+
+		.social-icon {
+			display: inline-flex;
+			justify-content: center;
+			align-items: center;
+			width: 36px;
+			height: 36px;
+			border-radius: 50%;
+			background-color: rgba(255, 255, 255, 0.1);
+			transition: all 0.3s ease;
+		}
+
+			.social-icon:hover {
+				background-color: #f48fb1;
+				color: #fff;
+			}
+
+		footer ul li i {
+			min-width: 20px;
+		}
+
+		.search-form {
+			align-items: center;
+		}
+
+		.search-input {
+			border-radius: 20px;
+			padding: 5px 10px;
+			border: 1px solid #f28c8c;
+			outline: none;
+			transition: box-shadow 0.3s;
+		}
+
+			.search-input:focus {
+				box-shadow: 0 0 5px #f28c8c(0, 123, 138, 0.5);
+				border-color: #f28c8c;
+			}
+
+		.search-button {
+			border-color: #f28c8c;
+			color: #f28c8c;
+			transition: background-color 0.3s, color 0.3s;
+		}
+
+			.search-button:hover {
+				background-color: #f28c8c;
+				color: white;
+			}
+
+		
+	</style>
+
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-lg navbar-light custom-navbar">
-            <div class="container">
-                <a class="navbar-brand fw-bold text-white" asp-area="" asp-controller="Product" asp-action="Index">
-                    Website Store
-                </a>
-                <button class="navbar-toggler custom-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
-                        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse" id="navbarNav">
-                    <ul class="navbar-nav ms-auto">
-                        <li class="nav-item">
-                            <a class="nav-link text-white" asp-area="" asp-controller="Product" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-white" asp-area="" asp-controller="Product" asp-action="Add">Add Product</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-white" asp-area="" asp-controller="Categories" asp-action="Index">Category</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-white" asp-area="" asp-controller="Categories" asp-action="Add">Add Category</a>
-                        </li>
-                    </ul>
-                    <partial name="_LoginPartial" />
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
+	<!-- Header -->
+	<header class="navbar navbar-expand-lg" style="  background: #ffc1d3; position: fixed; top:0; left: 0; z-index: 1000; width: 100%;">
+		<div class="container-fluid">
+			<button class="mobile-menu-toggle" id="mobileMenuToggle">
+				<i class="fas fa-bars"></i>
+			</button>
+			<a class="navbar-brand text-dark fw-bold brand" href="/">
+				<h1 class="me-2" >TeaDelight</h1>
+			</a>
 
-    <footer class="footer">
-        <div class="container">
-            &copy; 2025 - Lab03 - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    @await RenderSectionAsync("Scripts", required: false)
+			<form class="d-flex search-form" role="search" asp-action="Search" asp-controller="Product" method="get">
+				@* <input class="form-control-sm search-input" type="search" name="query" placeholder="Tìm kiếm món" aria-label="Search"> *@
+				<input class="form-control-sm search-input" type="search" name="keyword" placeholder="Tìm kiếm món" aria-label="Search">
+
+				@* <button class="btn btn-outline-dark ms-2 search-button" type="submit">Tìm</button> *@
+				<button type="submit" class="search-button">
+					<i class="fas fa-search"></i>
+				</button>
+			</form>
+
+			<ul class="navbar-nav d-flex gap-2" style="margin-left: -20px;">	
+				<li class="nav-item d-flex">
+					<a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "User" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" asp-controller="User" asp-action="Index">
+					<i class="fa-solid fa-house" style="font-size: 12px;"></i>
+						Trang Chủ</a>
+				</li>
+				<li class="nav-item d-flex">
+					<a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "User" && ViewContext.RouteData.Values["action"]?.ToString() == "About" ? "active" : "")" asp-controller="User" asp-action="About">
+					<i class="fa-solid fa-circle-info" style="font-size: 12px;"></i>
+						Giới Thiệu</a>
+				</li>
+				<li class="nav-item d-flex">
+					<a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Product" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" asp-controller="Product" asp-action="Index">
+					<i class="fa-solid fa-mug-hot" style="font-size: 12px;"></i>
+						Thực Đơn</a>
+				</li>
+				<li class="nav-item d-flex">
+					<a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Member" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" asp-controller="Member" asp-action="Index">
+					<i class="fa-solid fa-users" style=" font-size: 12px;"></i>
+						Thành Viên</a>
+				</li>
+				<li class="nav-item d-flex">
+					<a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Discount" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" asp-controller="Discount" asp-action="Index">
+					<i class="fa-solid fa-gift" style=" font-size: 12px;"></i>
+						Ưu Đãi</a>
+				</li>
+				<li class="nav-item d-flex">
+					<a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Contact" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" asp-controller="Contact" asp-action="Index">
+					<i class="fa-solid fa-phone" style=" font-size: 12px;"></i>
+						Liên Hệ</a>
+				</li>
+			</ul>
+
+			<div class="header-icons d-flex align-items-center gap-3 position-relative">
+				<!-- Giỏ hàng -->
+				<a href="/ShoppingCart" class="position-relative">
+					<i class="fas fa-shopping-cart fa-lg text-dark"></i>
+					<span id="cart-count" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+						@{
+							int cartCount = 0;
+							var cart = Context.Session.GetObjectFromJson<Lab03.Models.ShoppingCart>("Cart");
+							if (cart != null)
+							{
+								cartCount = cart.Items.Sum(item => item.Quantity);
+							}
+						}
+						@cartCount
+					</span>
+				</a>
+
+				<!-- Hộp thoại đăng nhập -->
+				<div class="user-icon-container position-relative">
+					<img src="~/images/logo.png" alt="User" class="user-icon" id="userIcon">
+					<div class="user-menu" id="userMenu">
+						<img src="~/images/logo.png" alt="User" class="user-avatar">
+						@if (SignInManager.IsSignedIn(User))
+						{
+							<p class="username">
+								Xin chào, @(UserManager.GetUserAsync(User).Result?.Fullname ?? "Tài Khoản")
+							</p>
+
+							<a href="/User/Profile"
+							   class="btn btn-outline-primary w-100 mb-2 text-black"
+							   style="font-size: 16px; font-weight: 600; font-family: inherit;">
+								Tài khoản của tôi
+							</a>
+
+							<form id="logoutForm" asp-area="Identity" asp-page="/Account/Logout"
+								  asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+								<button id="logout" type="submit"
+										class="btn btn-danger w-100"
+										style="font-size: 16px; font-weight: 600; font-family: inherit;">
+									Đăng xuất
+								</button>
+							</form>
+						}
+						else
+						{
+							<partial name="_LoginPartial" />
+						}
+					</div>
+				</div>
+			</div>
+		</div>
+	</header>
+	<div class="menu-overlay" id="menuOverlay"></div>
+	<!-- Main Content -->
+	<main class="pb-3" style="margin-top: 100px;">
+		@RenderBody()
+	</main>
+
+	<!-- Footer -->
+	<footer class="mt-5 text-white" style="background: #ffc1d3;">
+		<div class="container py-5">
+			<div class="row gy-4">
+				<!-- Thông tin thương hiệu -->
+				<div class="col-md-4">
+					<h3 class="text-uppercase text-lg-start fw-bold mb-3" style="color: #f0417b;">TeaDelight</h3>
+					<p class="fs-6 text-light text-lg-start">
+						Khám phá hương vị trà sữa độc đáo mỗi ngày cùng TeaDelight – nguyên liệu tươi ngon, phong cách hiện đại.
+					</p>
+					<div class="d-flex gap-3 mt-3">
+						<a href="#" class="text-white social-icon">
+							<i class="fab fa-facebook-f"></i>
+						</a>
+						<a href="#" class="text-white social-icon">
+							<i class="fab fa-instagram"></i>
+						</a>
+						<a href="#" class="text-white social-icon">
+							<i class="fab fa-tiktok"></i>
+						</a>
+					</div>
+				</div>
+
+				<!-- Liên hệ -->
+				<div class="col-md-4">
+					<h3 class="fw-bold text-center text-uppercase mb-3" style="color:#f0417b;">Liên hệ</h3>
+					<ul class="list-unstyled fs-6">
+						<li class="mb-2">
+							<i class="fas fa-map-marker-alt me-2 text-warning"></i>
+							123 Đường ABC, TP.HCM
+						</li>
+						<li class="mb-2">
+							<i class="fas fa-phone me-2 text-success"></i>
+							0123 456 789
+						</li>
+						<li>
+							<i class="fas fa-envelope me-2 text-info"></i>
+							info@teadelight.com
+						</li>
+					</ul>
+				</div>
+
+				<!-- Giờ mở cửa -->
+				<div class="col-md-4">
+					<h3 class="fw-bold text-lg-end text-uppercase mb-3" style="color: #f0417b;">Giờ mở cửa</h3>
+					<ul class="list-unstyled text-end fs-6">
+						<li class="mb-2">
+							<i class="far fa-clock me-2"></i>
+							Thứ 2 - Thứ 6: 8:00 - 22:00
+						</li>
+						<li>
+							<i class="far fa-clock me-2"></i>
+							Thứ 7 - CN: 8:00 - 23:00
+						</li>
+					</ul>
+				</div>
+			</div>
+
+		
+		</div>
+	</footer>
+
+
+	<!-- Scripts -->
+	<script src="~/lib/jquery/dist/jquery.min.js"></script>
+	<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+	<script src="~/js/site.js" asp-append-version="true"></script>
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+	<script>
+			// Thay thế TOÀN BỘ phần <script> trong _Layout.cshtml
+
+		$(document).ready(function() {
+			// ========== HAMBURGER MENU ==========
+			const menuToggle = $('#mobileMenuToggle');
+			const navbarNav = $('.navbar-nav');
+			const menuOverlay = $('#menuOverlay');
+
+			if (menuToggle.length) {
+				menuToggle.on('click', function(e) {
+					e.preventDefault();
+					e.stopPropagation();
+					navbarNav.toggleClass('show');
+					menuOverlay.toggleClass('show');
+					$(this).find('i').toggleClass('fa-bars fa-times');
+				});
+
+				menuOverlay.on('click', function() {
+					navbarNav.removeClass('show');
+					menuOverlay.removeClass('show');
+					menuToggle.find('i').removeClass('fa-times').addClass('fa-bars');
+
+					$('.user-icon-container').removeClass('active');
+					$('#userMenu').removeClass('active').hide();
+				});
+
+				$('.navbar-nav .nav-link').on('click', function() {
+					if ($(window).width() <= 991) {
+						navbarNav.removeClass('show');
+						menuOverlay.removeClass('show');
+						menuToggle.find('i').removeClass('fa-times').addClass('fa-bars');
+					}
+				});
+			}
+
+			// ========== USER AVATAR MENU ==========
+			const userIconContainer = $('.user-icon-container');
+			const userIcon = $('#userIcon');
+			const userMenu = $('#userMenu');
+
+			userIcon.on('click', function(e) {
+				e.preventDefault();
+				e.stopPropagation();
+
+				const isMobile = $(window).width() <= 767;
+
+				if (isMobile) {
+					userIconContainer.toggleClass('active');
+
+					if (userIconContainer.hasClass('active')) {
+						userMenu.addClass('active').show();
+						menuOverlay.addClass('show');
+					} else {
+						userMenu.removeClass('active').hide();
+						menuOverlay.removeClass('show');
+					}
+				} else {
+					if (userMenu.is(':visible')) {
+						userMenu.hide();
+					} else {
+						userMenu.show();
+					}
+				}
+			});
+
+			userMenu.on('click', function(e) {
+				e.stopPropagation();
+			});
+
+			$(document).on('click', function(e) {
+				if ($(window).width() <= 767) {
+					if (!userIconContainer.is(e.target) &&
+						userIconContainer.has(e.target).length === 0) {
+						userIconContainer.removeClass('active');
+						userMenu.removeClass('active').hide();
+						menuOverlay.removeClass('show');
+					}
+				}
+			});
+
+			if ($(window).width() > 767) {
+				userIconContainer.hover(
+					function() {
+						clearTimeout($(this).data('hideTimer'));
+						userMenu.show();
+					},
+					function() {
+						var container = $(this);
+						var timer = setTimeout(function() {
+							if (!userMenu.is(':hover')) {
+								userMenu.hide();
+							}
+						}, 200);
+						container.data('hideTimer', timer);
+					}
+				);
+
+				userMenu.hover(
+					function() {
+						clearTimeout(userIconContainer.data('hideTimer'));
+						$(this).show();
+					},
+					function() {
+						$(this).hide();
+					}
+				);
+			}
+
+			// ========== WINDOW RESIZE ==========
+			let resizeTimer;
+			$(window).on('resize', function() {
+				clearTimeout(resizeTimer);
+				resizeTimer = setTimeout(function() {
+					const width = $(window).width();
+
+					if (width > 991) {
+						navbarNav.removeClass('show');
+						menuOverlay.removeClass('show');
+						if (menuToggle.length) {
+							menuToggle.find('i').removeClass('fa-times').addClass('fa-bars');
+						}
+					}
+
+					if (width > 767) {
+						userMenu.removeAttr('style').removeClass('active');
+						userIconContainer.removeClass('active');
+						menuOverlay.removeClass('show');
+
+						userIconContainer.off('mouseenter mouseleave').hover(
+							function() {
+								clearTimeout($(this).data('hideTimer'));
+								userMenu.show();
+							},
+							function() {
+								var container = $(this);
+								var timer = setTimeout(function() {
+									if (!userMenu.is(':hover')) {
+										userMenu.hide();
+									}
+								}, 200);
+								container.data('hideTimer', timer);
+							}
+						);
+
+						userMenu.off('mouseenter mouseleave').hover(
+							function() {
+								clearTimeout(userIconContainer.data('hideTimer'));
+								$(this).show();
+							},
+							function() {
+								$(this).hide();
+							}
+						);
+					} else {
+						userIconContainer.off('mouseenter mouseleave');
+						userMenu.off('mouseenter mouseleave').hide();
+					}
+				}, 250);
+			});
+
+			// ========== CART AJAX ==========
+			$(document).on('click', '.add-to-cart-button', function(e) {
+				e.preventDefault();
+
+				var productId = $(this).data('product-id');
+				var quantity = 1;
+
+				var quantityInput = $(this).closest('.product-item').find('.quantity-input');
+				if (quantityInput.length) {
+					quantity = parseInt(quantityInput.val()) || 1;
+				}
+
+				addToCartAjax(productId, quantity);
+			});
+		});
+
+		function updateCartCount(newCount) {
+			$('#cart-count').text(newCount);
+		}
+
+		function addToCartAjax(productId, quantity) {
+			$.ajaxSetup({
+				headers: {
+					'X-Requested-With': 'XMLHttpRequest'
+				}
+			});
+
+			$.ajax({
+				url: '/ShoppingCart/AddToCart',
+				type: 'POST',
+				data: { productId: productId, quantity: quantity },
+				success: function(response) {
+					if(response.success) {
+						updateCartCount(response.cartItemCount);
+						alert('Đã thêm sản phẩm vào giỏ hàng!');
+					}
+				},
+				error: function() {
+					alert('Có lỗi xảy ra khi thêm sản phẩm vào giỏ hàng.');
+				}
+			});
+		}
+
+		function removeFromCartAjax(productId) {
+			$.ajaxSetup({
+				headers: {
+					'X-Requested-With': 'XMLHttpRequest'
+				}
+			});
+
+			$.ajax({
+				url: '/ShoppingCart/RemoveFromCart',
+				type: 'GET',
+				data: { productId: productId },
+				success: function(response) {
+					if(response.success) {
+						updateCartCount(response.cartItemCount);
+						$('#product-row-' + productId).fadeOut(300, function() {
+							$(this).remove();
+						});
+
+						if(response.cartItemCount === 0) {
+							$('#cart-table').hide();
+							$('#empty-cart-message').show();
+						}
+					}
+				}
+			});
+		}
+	</script>
+	@await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

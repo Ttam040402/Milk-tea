@@ -1,0 +1,70 @@
+﻿@model Lab03.Models.Discount
+@{
+    ViewData["Title"] = "Xóa ưu đãi";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container">
+    <h2>Xác nhận xóa</h2>
+
+    <div class="alert alert-danger">
+        Bạn có chắc chắn muốn xóa ưu đãi này không?
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header bg-danger text-white">
+            <h5>Thông tin ưu đãi</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Mã ưu đãi:</strong> @Model.Code</p>
+                    <p><strong>Tên:</strong> @Model.Name</p>
+                    <p>
+                        <strong>Loại:</strong>
+                        @if (Model.Type == Lab03.Models.DiscountType.Percentage)
+                        {
+                            <span>Phần trăm</span>
+                        }
+                        else
+                        {
+                            <span>Số tiền cố định</span>
+                        }
+                    </p>
+                    <p>
+                        <strong>Giá trị:</strong>
+                        @if (Model.Type == Lab03.Models.DiscountType.Percentage)
+                        {
+                            <span>@Model.Value%</span>
+                        }
+                        else
+                        {
+                            <span>@String.Format("{0:N0} VNĐ", Model.Value)</span>
+                        }
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Thời gian hiệu lực:</strong> @Model.StartDate.ToString("dd/MM/yyyy") - @Model.EndDate.ToString("dd/MM/yyyy")</p>
+                    <p>
+                        <strong>Trạng thái:</strong>
+                        @if (Model.IsActive)
+                        {
+                            <span class="badge bg-success">Hoạt động</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Tạm ngưng</span>
+                        }
+                    </p>
+                    <p><strong>Đã sử dụng:</strong> @Model.UsageCount / @(Model.UsageLimit > 0 ? Model.UsageLimit.ToString() : "∞")</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form asp-action="Delete" method="post">
+        <input type="hidden" asp-for="Id" />
+        <input type="submit" value="Xóa" class="btn btn-danger" />
+        <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+    </form>
+</div>

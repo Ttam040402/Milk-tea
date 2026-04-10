@@ -1,0 +1,29 @@
+﻿@model List<Lab03.Models.CustomerPoint>
+
+@{
+    ViewBag.Title = "Lịch sử điểm của " + ViewBag.User?.UserName;
+}
+
+<h2>@ViewBag.Title</h2>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Ngày</th>
+            <th>Điểm</th>
+            <th>Lý do</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Date.ToString("dd/MM/yyyy HH:mm")</td>
+                <td class="@(item.Points < 0 ? "text-danger" : "text-success")">@item.Points</td>
+                <td>@item.Reason</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a class="btn btn-secondary" href="@Url.Action("Index")">← Quay lại danh sách</a>

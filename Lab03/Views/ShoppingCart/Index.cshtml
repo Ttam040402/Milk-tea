@@ -1,0 +1,206 @@
+﻿@model ShoppingCart
+
+@{
+    ViewData["Title"] = "Giỏ hàng";
+}
+
+<div class="container py-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-light d-flex align-items-center">
+            <h4 class="mb-0">🛒 Giỏ hàng của bạn</h4>
+        </div>
+
+        <div class="card-body">
+            @if (Model.Items.Any())
+            {
+                <form asp-action="UpdateCart" method="post" id="cartForm">
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th><input type="checkbox" id="selectAll" @(Model.Items.All(i => i.IsSelected) ? "checked" : "")></th>
+                                    <th>Sản phẩm</th>
+                                    <th>Giá</th>
+                                    <th>Số lượng</th>
+                                    <th>Thành tiền</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (var i = 0; i < Model.Items.Count; i++)
+                                {
+                                    var item = Model.Items[i];
+                                    <tr>
+                                        <td>
+                                            <input type="checkbox"
+                                                   name="SelectedItems"
+                                                   value="@item.ProductId"
+                                                   data-product-id="@item.ProductId"
+                                                   @(item.IsSelected ? "checked" : "")
+                                                   class="item-checkbox">
+                                        </td>
+                                        <td>@item.Name</td>
+                                        <td data-price="@item.Price">@item.Price.ToString("N0") VNĐ</td>
+                                        <td>
+                                            <input type="number"
+                                                   name="Quantities"
+                                                   value="@item.Quantity"
+                                                   min="1"
+                                                   data-price="@item.Price"
+                                                   data-product-id="@item.ProductId"
+                                                   class="form-control quantity-input"
+                                                   style="width: 70px;">
+                                        </td>
+                                        <td class="item-total">@((item.Price * item.Quantity).ToString("N0")) VNĐ</td>
+                                        <td>
+                                            <a asp-action="RemoveFromCart"
+                                               asp-route-productId="@item.ProductId"
+                                               class="btn btn-danger btn-sm">Xóa</a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="4" class="text-end fw-bold">Tổng cộng (sản phẩm đã chọn):</td>
+                                    <td class="fw-bold" id="totalAmount">
+                                        @{
+                                            var selectedTotal = Model.Items.Where(i => i.IsSelected).Sum(i => i.Price * i.Quantity);
+                                        }
+                                        @selectedTotal.ToString("N0") VNĐ
+                                    </td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="6" class="text-end">
+                                        <a asp-action="Checkout" class="btn btn-success btn-lg px-5" id="checkoutBtn">
+                                            Thanh toán
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </form>
+            }
+            else
+            {
+                <div class="alert alert-info text-center py-3">
+                    Giỏ hàng của bạn đang trống.
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Xử lý chọn tất cả
+            $('#selectAll').change(function () {
+                const isChecked = $(this).prop('checked');
+
+                // Gọi AJAX để cập nhật trên server
+                $.ajax({
+                    url: '/ShoppingCart/UpdateAllSelection',
+                    type: 'POST',
+                    data: { selectAll: isChecked },
+                    success: function (response) {
+                        if (response.success) {
+                            $('.item-checkbox').prop('checked', isChecked);
+                            $('#totalAmount').text(response.formattedTotal + ' VNĐ');
+                        }
+                    },
+                    error: function () {
+                        alert('Có lỗi xảy ra khi cập nhật!');
+                    }
+                });
+            });
+
+            // Xử lý thay đổi checkbox từng item
+            $('.item-checkbox').change(function () {
+                const productId = $(this).data('product-id');
+                const isChecked = $(this).prop('checked');
+
+                // Gọi AJAX để cập nhật trên server
+                $.ajax({
+                    url: '/ShoppingCart/UpdateSelection',
+                    type: 'POST',
+                    data: {
+                        productId: productId,
+                        isSelected: isChecked
+                    },
+                    success: function (response) {
+                        if (response.success) {
+                            $('#totalAmount').text(response.formattedTotal + ' VNĐ');
+                            updateSelectAllCheckbox();
+                        }
+                    },
+                    error: function () {
+                        alert('Có lỗi xảy ra khi cập nhật!');
+                    }
+                });
+            });
+
+            // Xử lý thay đổi số lượng - TỰ ĐỘNG LƯU
+            $('.quantity-input').change(function () {
+                const $row = $(this).closest('tr');
+                const $input = $(this);
+                const productId = $input.data('product-id');
+                const price = parseFloat($input.data('price'));
+                const quantity = parseInt($input.val());
+                const total = price * quantity;
+
+                // Cập nhật hiển thị ngay
+                $row.find('.item-total').text(total.toLocaleString('vi-VN') + ' VNĐ');
+                updateSelectedTotal();
+
+                // Gửi AJAX để lưu vào session
+                $.ajax({
+                    url: '/ShoppingCart/UpdateCartItemQuantity',
+                    type: 'POST',
+                    data: {
+                        productId: productId,
+                        quantity: quantity
+                    },
+                    success: function (response) {
+                        console.log('Số lượng đã được cập nhật!');
+                    },
+                    error: function () {
+                        alert('Có lỗi khi cập nhật số lượng!');
+                    }
+                });
+            });
+
+            // Cập nhật tổng tiền các sản phẩm đã chọn (tính toán local)
+            function updateSelectedTotal() {
+                let total = 0;
+                $('tbody tr').each(function () {
+                    const checkbox = $(this).find('.item-checkbox');
+                    if (checkbox.prop('checked')) {
+                        const price = parseFloat($(this).find('.quantity-input').data('price'));
+                        const quantity = parseInt($(this).find('.quantity-input').val());
+                        total += price * quantity;
+                    }
+                });
+                $('#totalAmount').text(total.toLocaleString('vi-VN') + ' VNĐ');
+            }
+
+            // Cập nhật trạng thái checkbox "Chọn tất cả"
+            function updateSelectAllCheckbox() {
+                const totalCheckboxes = $('.item-checkbox').length;
+                const checkedCheckboxes = $('.item-checkbox:checked').length;
+                $('#selectAll').prop('checked', totalCheckboxes === checkedCheckboxes && totalCheckboxes > 0);
+            }
+
+            // Ngăn thanh toán nếu không có sản phẩm nào được chọn
+            $('#checkoutBtn').click(function (e) {
+                const hasSelected = $('.item-checkbox:checked').length > 0;
+                if (!hasSelected) {
+                    e.preventDefault();
+                    alert('Vui lòng chọn ít nhất một sản phẩm để thanh toán!');
+                }
+            });
+        });
+    </script>
+}

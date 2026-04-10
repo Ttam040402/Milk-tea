@@ -1,0 +1,58 @@
+﻿
+@{
+    ViewData["Title"] = "Quản lý đơn hàng";
+}
+
+<h2 class="mb-3">Danh Sách Đơn Hàng</h2>
+
+<table class="table table-bordered">
+    <thead class="table-primary">
+        <tr>
+            <th>Mã đơn</th>
+            <th>Khách hàng</th>
+            <th>Số điện thoại</th>
+            <th>Ngày đặt</th>
+            <th>Trạng thái</th>
+            <th>Hành động</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var order in Model)
+        {
+            <tr>
+                <td>@order.Id</td>
+                <td>@order.CustomerName</td>
+                <td>@order.Phone</td>
+                <td>@order.OrderDate.ToShortDateString()</td>
+                <td>
+                    <form method="post" action="/Admin/Order/UpdateStatus">
+                        <input type="hidden" name="id" value="@order.Id" />
+                        <select name="status" class="form-select d-inline w-auto">
+                            <option value="Đang xử lý" selected="@(order.Status == "Đang xử lý")">Đang xử lý</option>
+                            <option value="Đã hoàn thành" selected="@(order.Status == "Đã hoàn thành")">Đã hoàn thành</option>
+                            <option value="Đã hủy" selected="@(order.Status == "Đã hủy")">Đã hủy</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary btn-sm">Cập nhật</button>
+                    </form>
+                </td>
+                <td>
+                    <a href="/Admin/Order/Details/@order.Id" class="btn btn-info btn-sm">Chi tiết</a>
+                    <button class="btn btn-danger btn-sm delete-btn" data-id="@order.Id">Xóa</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<script>
+    $(document).ready(function () {
+        $(".delete-btn").click(function () {
+            if (confirm("Bạn có chắc chắn muốn xóa đơn hàng này?")) {
+                var id = $(this).data("id");
+                $.post("/Admin/Order/Delete", { id: id }, function () {
+                    location.reload();
+                });
+            }
+        });
+    });
+</script>

@@ -1,0 +1,176 @@
+﻿@model Lab03.Models.ContactMessage
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+    <style>
+
+        .contact-wrapper {
+            margin-top: 80px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease;
+        }
+
+        .contact-header {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #1e293b;
+            position: relative;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+        }
+
+            .contact-header:after {
+                content: '';
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                width: 60px;
+                height: 4px;
+                background: linear-gradient(90deg, var(--primary-color) 0%, var(--accent-color) 100%);
+                border-radius: 2px;
+            }
+
+        .form-label {
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px 16px;
+            transition: all 0.3s ease;
+        }
+
+            .form-control:focus {
+                border-color: var(--primary-color);
+                box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+            }
+
+        .input-icon {
+            position: relative;
+        }
+
+            .input-icon i {
+                position: absolute;
+                top: 50%;
+                transform: translateY(-50%);
+                left: 15px;
+                color: #94a3b8;
+                transition: color 0.3s ease;
+            }
+
+            .input-icon input {
+                padding-left: 45px;
+            }
+
+            .input-icon textarea {
+                padding-left: 45px;
+            }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+            border: none;
+            padding: 14px 20px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+        }
+
+            .btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+            }
+
+        iframe {
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: 2px solid #e2e8f0;
+            width: 100%;
+            height: 100%;
+            min-height: 400px;
+            transition: transform 0.3s ease;
+        }
+
+        .validation-summary-errors ul {
+            list-style: none;
+            padding-left: 0;
+            background: #fee2e2;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #dc2626;
+        }
+
+        .text-danger {
+            font-size: 0.9em;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+    </style>
+    <div class="container ">
+        <div class="row contact-wrapper">
+            <!-- Form bên trái -->
+            <div class="col-md-6 pe-md-5 border-end">
+                <h2 class="contact-header">Liên Hệ Với Chúng Tôi</h2>
+                <form method="post" asp-action="SubmitContact" novalidate>
+                    <div class="mb-4 input-icon">
+                        <label asp-for="Name" class="form-label"><i class="fas fa-user me-2"></i>Họ và Tên</label>
+                        <div class="position-relative">
+                            <i class="fas fa-user-tag"></i>
+                            <input asp-for="Name" class="form-control" placeholder="Nhập họ tên của bạn" required>
+                        </div>
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4 input-icon">
+                        <label asp-for="Email" class="form-label"><i class="fas fa-envelope me-2"></i>Email</label>
+                        <div class="position-relative">
+                            <i class="fas fa-at"></i>
+                            <input asp-for="Email" class="form-control" type="email" placeholder="example@email.com" required>
+                        </div>
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4 input-icon">
+                        <label asp-for="Message" class="form-label"><i class="fas fa-comment-dots me-2"></i>Nội dung</label>
+                        <div class="position-relative">
+                            <i class="fas fa-pen-alt" style="top: 28px"></i>
+                            <textarea asp-for="Message" class="form-control" rows="5" placeholder="Viết tin nhắn của bạn..." required></textarea>
+                        </div>
+                        <span asp-validation-for="Message" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-3">
+                        <i class="fas fa-paper-plane me-2"></i>Gửi Tin Nhắn
+                    </button>
+                </form>
+            </div>
+
+            <!-- Bản đồ bên phải -->
+            <div class="col-md-6 mt-4 mt-md-0 ps-md-4">
+
+            <iframe src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d15674.456811359003!2d106.7908743!3d10.8408075!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3175274f07046f89%3A0x3a9cb196c5e1a7de!2zSFVURUNIIC0gxJDhuqFpIGjhu41jIEPDtG5nIG5naOG7hyBUUC5IQ00gKEhpdGVjaCBQYXJrIENhbXB1cyk!5e0!3m2!1svi!2s!4v1748072960559!5m2!1svi!2s" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+                        height="450"
+                        style="border:0;"
+                        allowfullscreen=""
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Script -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.3/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

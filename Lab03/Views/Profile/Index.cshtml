@@ -1,0 +1,56 @@
+﻿@model Lab03.Models.Order
+
+@{
+    ViewData["Title"] = "Chi Tiết Đơn Hàng";
+    Layout = "_Layout";
+
+
+}
+
+<h2 class="mb-3">Chi Tiết Đơn Hàng #@Model.Id</h2>
+
+<table class="table table-bordered">
+    <tr>
+        <th>Khách hàng:</th>
+        <td>@Model.User.UserName</td>
+    </tr>
+    <tr>
+        <th>Số điện thoại:</th>
+        <td>@Model.User.PhoneNumber</td>
+    </tr>
+    <tr>
+        <th>Ngày đặt:</th>
+        <td>@Model.OrderDate.ToShortDateString()</td>
+    </tr>
+    <tr>
+        <th>Trạng thái:</th>
+        <td>@Model.Status</td>
+    </tr>
+</table>
+
+<h4 class="mt-4">Danh Sách Sản Phẩm</h4>
+<table class="table table-bordered">
+    <thead class="table-primary">
+        <tr>
+            <th>Sản phẩm</th>
+            <th>Số lượng</th>
+            <th>Giá</th>
+            <th>Thành tiền</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.OrderDetails)
+        {
+            <tr>
+                <td>@item.Product.Name</td>
+                <td>@item.Quantity</td>
+                <td>@item.Price.ToString("N0") đ</td>
+                <td>@((item.Quantity * item.Price).ToString("N0")) đ</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h3 class="text-end">Tổng tiền: @Model.TotalPrice.ToString("N0") đ</h3>
+
+<a href="/User/Profile" class="btn btn-secondary">Quay lại</a>

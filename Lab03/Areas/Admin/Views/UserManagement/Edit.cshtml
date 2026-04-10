@@ -1,0 +1,25 @@
+﻿@model Lab03.Models.ApplicationUser
+
+@{
+    ViewData["Title"] = "Cập nhật quyền";
+}
+
+<h3>Thay đổi vai trò cho: @Model.Email</h3>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" name="id" value="@Model.Id" />
+
+    <div class="form-group">
+        <label for="selectedRole">Chọn quyền:</label>
+        <select name="selectedRole" class="form-control">
+            @foreach (var role in (string[])ViewBag.AllRoles)
+            {
+                var selected = role == (string)ViewBag.UserRole ? "selected" : "";
+                <option value="@role" @@selected>@role</option>
+            }
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-success mt-3">Cập nhật</button>
+    <a href="/Admin/UserManagement" class="btn btn-secondary mt-3">Quay lại</a>
+</form>
